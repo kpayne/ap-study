@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A&amp;P I Answer Drill</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#b0123a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A&amp;P Study">
+<style>
+/* VOICE: calm, clinical study tool; quick to tap through on a phone.
+   IDEA: a lab practical card: one numbered question at a time, marked like a graded sheet.
+   PICTURE: the question card itself, with large answer buttons that mark right or wrong.
+   COLOUR and TYPE: white ground, deep ink, anatomical crimson accent; Archivo titles, Atkinson Hyperlegible body.
+   LAYOUT: single column up to 680px; header with progress; sticky Next bar at the bottom on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15131a);--card:light-dark(#f6f4f7,#211e27);--ink:light-dark(#1d1a22,#f1eef4);--mute:light-dark(#5f5967,#aaa3b3);
+--line:light-dark(#dcd6e0,#3a3542);--acc:light-dark(#b0123a,#ff5a7d);--accInk:light-dark(#fff,#1d0710);
+--ok:light-dark(#0b7a4b,#4fd69a);--okBg:light-dark(#e3f6ec,#123526);--bad:light-dark(#b3261e,#ff8a80);--badBg:light-dark(#fde7e5,#3b1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:680px;margin:0 auto;padding:16px max(4vw,16px) 120px}
+h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,7vw,44px)}h2{font-size:22px}
+.sub{color:var(--mute);margin:8px 0 20px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:48px;padding:12px 20px;border-radius:12px;font-weight:700;background:var(--acc);color:var(--accInk);width:100%}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px;text-align:left}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.chip small{opacity:.75;margin-left:4px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;margin:6px 0;font-size:16px}
+.opt input{width:22px;height:22px;accent-color:var(--acc)}
+.panel{background:var(--card);border-radius:16px;padding:16px 18px;margin:14px 0}
+.lbl{font-weight:700;font-size:15px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.qn{font-family:Archivo,sans-serif;font-weight:800;color:var(--acc);font-size:15px}
+.q{font-size:clamp(20px,5vw,24px);font-weight:700;line-height:1.3;margin:6px 0 16px}
+.ans{display:flex;width:100%;align-items:flex-start;gap:12px;text-align:left;min-height:56px;padding:14px 16px;margin:0 0 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:17px;transition:transform .12s}
+.ans:active{transform:scale(.985)}
+.ans b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:var(--bg);border:1.5px solid var(--line)}
+.ans.ok{border-color:var(--ok);background:var(--okBg)}.ans.ok b{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.ans.bad{border-color:var(--bad);background:var(--badBg)}.ans.bad b{background:var(--bad);color:var(--bg);border-color:var(--bad)}
+.ans[disabled]{cursor:default}.ans[disabled]:not(.ok):not(.bad){opacity:.6}
+.fb{border-radius:14px;padding:14px 16px;margin:6px 0 0;font-size:16px}
+.fb.ok{background:var(--okBg)}.fb.bad{background:var(--badBg)}
+.fb strong{display:block;margin-bottom:4px}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.foot .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.foot .btn{flex:1}.foot .alt{flex:0 0 auto;width:auto}
+.big{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(56px,16vw,88px);line-height:1;color:var(--acc)}
+.miss{border-top:1px solid var(--line);padding:12px 0}
+.miss p{margin:2px 0}.miss .y{color:var(--bad)}.miss .c{color:var(--ok);font-weight:700}
+.link{color:var(--acc);font-weight:700;text-decoration:underline;padding:8px 0;min-height:44px}
+[hidden]{display:none!important}
+.ai{padding-left:20px}.ai li{margin:0 0 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="home">
+    <a href="./" class="applink" style="display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:700;text-decoration:none">← All study tools</a>
+    <h1>A&amp;P I answer drill</h1>
+    <p class="sub">313 practical questions, one for each answer choice on the 11-30 practice exam. Tap an answer to see if you're right.</p>
+    <div class="panel" id="resumeBox" hidden>
+      <div class="lbl">Quiz in progress</div>
+      <p id="resumeTxt" style="margin:4px 0 12px"></p>
+      <button class="btn" id="resumeBtn">Resume</button>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <h2 style="flex:1 1 auto">Chapters</h2>
+      <button class="link" id="allBtn" style="flex:0 0 auto">Select all</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="panel">
+      <label class="opt"><input type="checkbox" id="shuf" checked> Shuffle question order</label>
+      <label class="opt"><input type="checkbox" id="limit"> Only 20 questions</label>
+    </div>
+    <button class="btn" id="startBtn">Start quiz</button>
+    <p style="text-align:center;margin:16px 0 0"><button class="link" id="aiBtn">Notes from AI</button></p>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="top"><span id="pos"></span><span id="score"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="qn" id="qn"></div>
+    <div class="q" id="qt"></div>
+    <div id="opts"></div>
+    <div id="fb"></div>
+  </section>
+
+  <section id="ainotes" hidden>
+    <h1>Notes from AI</h1>
+    <p class="sub">How this drill was built from the practice test:</p>
+    <ol class="ai"><li><strong>How the questions were made</strong><br>Each answer choice on the practice test (right or wrong) became the correct answer to a new, practical question. The explanation under each question names the practice question and answer it came from.</li><li><strong>Answers that got no question</strong><br>&quot;All of the above&quot;, &quot;None of the above&quot;, &quot;All are examples of planes&quot;, the joke Q100, and the bone counts 150, 180 and 245 (no real anatomy fact matches them). For the three True/False questions (67, 70, 84) there is one question each, built on the correct answer.</li><li><strong>Made-up distractors</strong><br>Some wrong choices on the practice test aren&#x27;t real terms. &quot;Active diffusion&quot;, &quot;Space junctions&quot; and &quot;Melanin lines&quot; became &quot;which of these is NOT real&quot; questions. &quot;Tympanic&quot; became a question about the tympanic membrane (eardrum), and &quot;Different particle&quot; became a question about the three subatomic particles.</li><li><strong>&quot;Interceptors&quot; (Q86)</strong><br>The practice test spells it &quot;interceptors&quot;. The real term is interoceptors, which is what the new question uses.</li><li><strong>Number answers</strong><br>Answers like 5, 9, 18, 3, 10, 6, 45 and 16 were matched to a real fact with that number (for example 9 abdominal regions, 18% for a leg in the rule of nines, and a 45 cm spinal cord).</li><li><strong>12 body systems (Q2)</strong><br>Many textbooks count 11 organ systems. The question uses 12 because that is the practice test&#x27;s answer.</li></ol>
+    <button class="btn alt" id="aiBack">Back</button>
+  </section>
+
+  <section id="done" hidden>
+    <div class="lbl">Your score</div>
+    <div class="big" id="pct"></div>
+    <p id="raw" class="sub"></p>
+    <div class="row" style="margin-bottom:20px">
+      <button class="btn" id="retryBtn">Retry missed</button>
+      <button class="btn alt" id="homeBtn">New quiz</button>
+    </div>
+    <h2 id="missH">Missed questions</h2>
+    <div id="missList"></div>
+  </section>
+</main>
+
+<div class="foot" id="foot" hidden><div class="in">
+  <button class="btn alt" id="quitBtn">Quit</button>
+  <button class="btn" id="nextBtn" disabled>Next</button>
+</div></div>
+
+<script>
+{
+// [num, chapter, question, options, correctIndex, explanation]
+const CH={"1": "Intro", "2": "Chemistry", "3": "Cells", "6": "Bone", "12": "Nervous tissue", "13": "Brain", "14": "Spinal cord & reflexes", "15": "Autonomic", "4+5": "Tissues & skin", "7+8+9": "Skeleton & joints", "10+11": "Muscle"};
+const Q=[
+[1, "1", "A student measures how fast a person's heart rate rises during exercise. Physiology is the right field because it studies the…", ["Gross human movements", "Structure of the human body", "Function of the human body", "Relationship between structures of the human body"], 2, "Built from practice test Q1 (answer: “Function of the human body”). Physiology asks how body parts work, which is their function."],
+[2, "1", "A student labels every bone on a skeleton model. That is anatomy, the study of the…", ["Function of the human body", "Chemistry of the human body", "Gross human movements", "Structure of the human body"], 3, "Built from practice test Q1 (answer: “Structure of the human body”). Anatomy is the study of body structure: what parts exist and where."],
+[3, "1", "Describing the heart as medial to the lungs and superior to the diaphragm is describing the…", ["Gross human movements", "Chemistry of the human body", "Relationship between structures of the human body", "Function of the human body"], 2, "Built from practice test Q1 (answer: “Relationship between structures of the human body”). Directional terms describe where structures sit in relation to each other."],
+[4, "1", "A physical therapist watches a patient walk across the room to spot a limp. The therapist is looking at…", ["Cellular function", "Gross human movements", "Microscopic structure", "Chemical reactions"], 1, "Built from practice test Q1 (answer: “Gross human movements”). Walking, reaching and kicking are gross (large, whole-body) movements you can see without a microscope."],
+[5, "1", "Your class notes list \"the big ___\" senses (sight, hearing, smell, taste, touch). What number fills the blank?", ["18", "12", "5", "9"], 2, "Built from practice test Q2 (answer: “5”). The notes call the general senses \"the big 5\"."],
+[6, "1", "Your study guide has one chapter for each organ system listed on the practice test. How many organ-system chapters should it have?", ["5", "9", "12", "18"], 2, "Built from practice test Q2 (answer: “12”). The practice test counts 12 body systems."],
+[7, "1", "A doctor divides the abdomen into a tic-tac-toe grid to describe where a patient's pain is. How many regions does that grid make?", ["9", "12", "4", "5"], 0, "Built from practice test Q2 (answer: “9”). Two vertical and two horizontal lines make 9 abdominopelvic regions (the 4-part version is quadrants)."],
+[8, "1", "Using the rule of nines for burns, one entire leg counts as what percent of the body's surface?", ["18", "9", "12", "5"], 0, "Built from practice test Q2 (answer: “18”). Each leg is 18% (two 9s); each arm is 9%."],
+[9, "1", "A patient's blood-oxygen level drops. Their cells can no longer make ATP aerobically because they are missing…", ["Hydrogen", "Nitrogen", "Helium", "Oxygen"], 3, "Built from practice test Q3 (answer: “Oxygen”). Aerobic ATP production needs oxygen; without it cells fall back on glycolysis."],
+[10, "1", "The pH of blood is set by how much of which element's ion (H+) is in solution?", ["Helium", "Nitrogen", "Hydrogen", "Oxygen"], 2, "Built from practice test Q3 (answer: “Hydrogen”). pH measures hydrogen ion (H+) concentration."],
+[11, "1", "Which of these is an inert noble gas that the body does not use for anything?", ["Hydrogen", "Nitrogen", "Helium", "Oxygen"], 2, "Built from practice test Q3 (answer: “Helium”). Helium doesn't react with anything, so the body has no use for it."],
+[12, "1", "About 78% of the air you breathe is this element, and every amino acid contains it.", ["Oxygen", "Helium", "Hydrogen", "Nitrogen"], 3, "Built from practice test Q3 (answer: “Nitrogen”). Nitrogen is most of the air and is part of the amino group in every amino acid."],
+[13, "1", "Which statement is NOT a correct description of homeostasis?", ["Use of negative feedback to correct changes", "Keeping body temperature near a set point", "The ability for the body to continue to adapt and change its internal environment randomly", "Maintenance of a stable internal environment"], 2, "Built from practice test Q4 (answer: “The ability for the body to continue to adapt and change its internal environment randomly”). Homeostasis keeps conditions stable; random change is the opposite."],
+[14, "1", "Your body temperature rises on a hot day, you sweat, and your temperature falls back to normal. This is…", ["Maintenance of stable internal environment with the use of negative feedback mechanisms", "Random change in the internal environment", "Maintenance of stable internal environment with the use of positive feedback mechanisms"], 0, "Built from practice test Q4 (answer: “Maintenance of stable internal environment with the use of negative feedback mechanisms”). Sweating reverses the rise in temperature, which is negative feedback keeping things stable."],
+[15, "1", "A cut bleeds. Platelets stick and release chemicals that attract more platelets until the hole is plugged. Which describes this?", ["Maintenance of stable internal environment with the use of positive feedback mechanisms", "Maintenance of stable internal environment with the use of negative feedback mechanisms", "Random change in the internal environment"], 0, "Built from practice test Q4 (answer: “Maintenance of stable internal environment with the use of positive feedback mechanisms”). Each step makes the response bigger until the job is done, which is positive feedback."],
+[16, "1", "During labor, oxytocin makes contractions stronger, and stronger contractions release more oxytocin. This loop is…", ["Positive feedback", "Negative feedback"], 0, "Built from practice test Q5 (answer: “Positive feedback”). The response amplifies the stimulus until the baby is born."],
+[17, "1", "After a meal blood glucose rises, insulin is released, and glucose falls back to normal. This is…", ["Positive feedback", "Negative feedback"], 1, "Built from practice test Q5 (answer: “Negative feedback”). The response reverses the change, so it is negative feedback."],
+[18, "1", "A CT slice separates the face (anterior) from the back of the head (posterior). Which plane is it?", ["Frontal", "Transverse", "Sagittal"], 0, "Built from practice test Q6 (answer: “Frontal”). A frontal plane divides front from back."],
+[19, "1", "The frontal plane is also called the ___ plane.", ["Coronal", "Sagittal", "Transverse", "Midline"], 0, "Built from practice test Q6 (answer: “Coronal”). Frontal and coronal are two names for the same plane."],
+[20, "1", "A cut down the middle of the body that makes right and left halves is in which plane?", ["Sagittal", "Transverse", "Frontal"], 0, "Built from practice test Q6 (answer: “Sagittal”). Sagittal planes divide right from left."],
+[21, "1", "An MRI slice divides the body into upper and lower parts. Which plane is it?", ["Coronal", "Sagittal", "Transverse"], 2, "Built from practice test Q6 (answer: “Transverse”). Transverse (horizontal) planes divide superior from inferior."],
+[22, "1", "A patient has pain over the stomach and spleen. Which quadrant is it in?", ["Lower right", "Upper left", "Lower left", "Upper right"], 1, "Built from practice test Q7 (answer: “Upper left”). The stomach and spleen sit in the upper left quadrant."],
+[23, "1", "A patient has gallbladder pain. Which quadrant should you examine?", ["Lower left", "Upper left", "Upper right", "Lower right"], 2, "Built from practice test Q7 (answer: “Upper right”). The gallbladder sits under the liver in the upper right quadrant."],
+[24, "1", "Pain over the sigmoid colon is in which quadrant?", ["Upper left", "Lower right", "Upper right", "Lower left"], 3, "Built from practice test Q7 (answer: “Lower left”). The sigmoid colon curves down through the lower left quadrant."],
+[25, "1", "A patient with appendicitis points to pain in which quadrant?", ["Upper right", "Upper left", "Lower left", "Lower right"], 3, "Built from practice test Q7 (answer: “Lower right”). The appendix hangs off the cecum in the lower right quadrant."],
+[26, "1", "A patient's blood pressure is high and their heart is enlarged. Which system is affected?", ["Lymphatic", "Respiratory", "Digestive", "Cardiovascular"], 3, "Built from practice test Q8 (answer: “Cardiovascular”). The heart and blood vessels make up the cardiovascular system."],
+[27, "1", "During a cold, the nodes in your neck swell. Which system are they part of?", ["Lymphatic", "Respiratory", "Digestive", "Cardiovascular"], 0, "Built from practice test Q8 (answer: “Lymphatic”). Lymph nodes filter lymph and swell when fighting infection."],
+[28, "1", "Oxygen moves from the alveoli into the blood. Which system is doing the gas exchange?", ["Digestive", "Cardiovascular", "Respiratory", "Lymphatic"], 2, "Built from practice test Q8 (answer: “Respiratory”). Alveoli are the gas-exchange sacs of the lungs."],
+[29, "1", "Which system breaks down a sandwich and absorbs its nutrients?", ["Lymphatic", "Cardiovascular", "Digestive", "Respiratory"], 2, "Built from practice test Q8 (answer: “Digestive”). The digestive system breaks down food and absorbs nutrients."],
+[30, "2", "An ice cube keeps its own shape and volume on a table. What state of matter is it?", ["Solid", "Liquid", "Vapor", "Gas"], 0, "Built from practice test Q9 (answer: “Solid”). Solids have a definite shape and volume."],
+[31, "2", "Blood plasma poured into a test tube takes the tube's shape but keeps the same volume. It is a…", ["Vapor", "Liquid", "Solid", "Gas"], 1, "Built from practice test Q9 (answer: “Liquid”). Liquids have a definite volume but no definite shape."],
+[32, "2", "Oxygen released in a room spreads out to fill the whole room. It is a…", ["Solid", "Gas", "Liquid"], 1, "Built from practice test Q9 (answer: “Gas”). Gases have no definite shape or volume."],
+[33, "2", "As sweat dries on your skin, liquid water turns into water…", ["Solid", "Plasma", "Ice", "Vapor"], 3, "Built from practice test Q9 (answer: “Vapor”). Evaporated water is water vapor (water in its gas form)."],
+[34, "2", "A sodium atom loses one electron and becomes Na+. It is now a…", ["Charged particle", "Different particle", "Isotope"], 0, "Built from practice test Q10 (answer: “Charged particle”). An atom that gains or loses electrons becomes a charged particle (an ion)."],
+[35, "2", "Protons, neutrons and electrons are each a different kind of particle. Which of them has no charge?", ["Proton", "Electron", "Neutron"], 2, "Built from practice test Q10 (answer: “Different particle”). Built on the answer \"different particle\": the three subatomic particles differ in charge, and the neutron is neutral."],
+[36, "2", "Carbon-14 (6 protons, 8 neutrons) is used in dating fossils. Compared with carbon-12 (6 protons, 6 neutrons) it is a(n)…", ["Different element", "Isotope", "Charged particle"], 1, "Built from practice test Q10 (answer: “Isotope”). Same protons and different neutrons make an isotope."],
+[37, "2", "A stretched rubber band held still, before you let go, has…", ["Chemical energy", "Kinetic energy", "Potential energy"], 2, "Built from practice test Q11 (answer: “Potential energy”). Stored energy of position or tension is potential energy."],
+[38, "2", "The energy stored in the bonds of a glucose molecule is…", ["Potential energy of position", "Kinetic energy", "Chemical energy"], 2, "Built from practice test Q11 (answer: “Chemical energy”). Energy held in chemical bonds is chemical energy; cells release it to make ATP."],
+[39, "2", "Once Johnny lets go, the falling snow cone has…", ["Kinetic energy", "Chemical energy", "Potential energy"], 0, "Built from practice test Q11 (answer: “Kinetic energy”). Moving objects have kinetic energy."],
+[40, "2", "How many electrons fit in an atom's innermost shell?", ["10", "2", "3", "8"], 1, "Built from practice test Q12 (answer: “2”). The first shell holds at most 2 electrons."],
+[41, "2", "How many layers of meninges cover the brain (dura, arachnoid, pia)?", ["3", "10", "2", "8"], 0, "Built from practice test Q12 (answer: “3”). Dura mater, arachnoid mater and pia mater make 3 layers."],
+[42, "2", "Oxygen has 6 valence electrons. It forms bonds until its outer shell has how many?", ["8", "3", "10", "2"], 0, "Built from practice test Q12 (answer: “8”). The octet rule: outer shells are stable with 8 electrons."],
+[43, "2", "Neon has a full first shell and a full second shell. How many electrons does it have in total?", ["10", "2", "3", "8"], 0, "Built from practice test Q12 (answer: “10”). 2 + 8 = 10 electrons."],
+[44, "2", "Sodium gives an electron to chlorine to form table salt. What bond holds them together?", ["Covalent", "Ionic"], 1, "Built from practice test Q13 (answer: “Ionic”). Transferring electrons makes oppositely charged ions that attract: an ionic bond."],
+[45, "2", "Two oxygen atoms share electrons to form O2. What bond is this?", ["Ionic", "Covalent"], 1, "Built from practice test Q13 (answer: “Covalent”). Sharing electrons is a covalent bond."],
+[46, "2", "The two strands of DNA are held together by weak attractions between bases. These are…", ["Ionic bonding", "non-polar covalent bonding", "Covalent bonding", "Hydrogen bonding"], 3, "Built from practice test Q14 (answer: “Hydrogen bonding”). Base pairs are held by hydrogen bonds, the same weak bonds that give water surface tension."],
+[47, "2", "Bone mineral is held together by attraction between Ca2+ and phosphate ions. This is…", ["Ionic bonding", "non-polar covalent bonding", "Covalent bonding", "Hydrogen bonding"], 0, "Built from practice test Q14 (answer: “Ionic bonding”). Attraction between oppositely charged ions is ionic bonding."],
+[48, "2", "Within a single water molecule, what holds the two hydrogens to the oxygen?", ["Covalent bonding", "Ionic bonding", "Hydrogen bonding"], 0, "Built from practice test Q14 (answer: “Covalent bonding”). Atoms inside one molecule share electrons: covalent bonds. Hydrogen bonds are between molecules."],
+[49, "2", "Two hydrogen atoms share their electrons equally to form H2. This is…", ["Ionic bonding", "Hydrogen bonding", "non-polar covalent bonding"], 2, "Built from practice test Q14 (answer: “non-polar covalent bonding”). Equal sharing between identical atoms is non-polar covalent bonding."],
+[50, "2", "Amino acids are joined to build a new muscle protein (A + B → AB). What type of reaction is this?", ["Exchange", "Synthesis", "Decomposition"], 1, "Built from practice test Q15 (answer: “Synthesis”). Building a larger molecule from smaller ones is synthesis."],
+[51, "2", "Digestion breaks starch down into glucose. What type of reaction is this?", ["Decomposition", "Exchange", "Synthesis"], 0, "Built from practice test Q15 (answer: “Decomposition”). Breaking a molecule into smaller parts is decomposition."],
+[52, "2", "AB + CD → AD + CB, where partners swap. What type of reaction is this?", ["Decomposition", "Exchange", "Synthesis"], 1, "Built from practice test Q15 (answer: “Exchange”). Swapping parts between molecules is an exchange reaction."],
+[53, "2", "The enzyme lactase breaks down lactose. Lactose is the enzyme's…", ["Products", "Substrate", "Enzyme", "Reactants"], 1, "Built from practice test Q16 (answer: “Substrate”). The molecule an enzyme acts on is its substrate."],
+[54, "2", "Amylase in saliva speeds up starch breakdown without being used up. Amylase is a(n)…", ["Products", "Reactants", "Enzyme", "Substrate"], 2, "Built from practice test Q16 (answer: “Enzyme”). Enzymes lower activation energy and speed up reactions."],
+[55, "2", "In glucose + O2 → CO2 + H2O + energy, the CO2 and water are the…", ["Substrate", "Reactants", "Products", "Enzyme"], 2, "Built from practice test Q16 (answer: “Products”). What comes out of a reaction is the products."],
+[56, "2", "In glucose + O2 → CO2 + H2O + energy, glucose and O2 are the…", ["Enzyme", "Reactants", "Products"], 1, "Built from practice test Q16 (answer: “Reactants”). What goes into a reaction is the reactants."],
+[57, "2", "Stomach cells secrete HCl, which releases H+ into the stomach. HCl is a(n)…", ["Buffer", "Acid", "Base"], 1, "Built from practice test Q17 (answer: “Acid”). A substance that releases H+ is an acid."],
+[58, "2", "An antacid neutralizes stomach acid by taking up H+. The antacid is a(n)…", ["Base", "Buffer", "Acid"], 0, "Built from practice test Q17 (answer: “Base”). Bases remove H+ (or release OH-), raising pH."],
+[59, "2", "Bicarbonate keeps blood near pH 7.4 by soaking up or releasing H+ as needed. Bicarbonate is a(n)…", ["Acid", "Buffer", "Base"], 1, "Built from practice test Q17 (answer: “Buffer”). Buffers resist changes in pH."],
+[60, "2", "Pancreatic juice has a pH of about 8. Compared with 7 it is…", ["Basic", "Acidic", "Neutral"], 0, "Built from practice test Q18 (answer: “Basic”). Above 7 is basic (alkaline)."],
+[61, "2", "Pure water has a pH of 7. It is…", ["Neutral", "Acidic", "Basic"], 0, "Built from practice test Q18 (answer: “Neutral”). pH 7 is neutral."],
+[62, "2", "Gastric juice has a pH of about 2. It is…", ["Acidic", "Basic", "Neutral"], 0, "Built from practice test Q18 (answer: “Acidic”). Below 7 is acidic."],
+[63, "2", "Insulin is a chain of amino acids. What bonds link each amino acid to the next?", ["Ionic bonds", "Hydrogen bonds", "Peptide bonds"], 2, "Built from practice test Q19 (answer: “Peptide bonds”). Amino acids are joined by peptide bonds."],
+[64, "2", "A peptide bond forms when two amino acids share electrons. A peptide bond is a type of…", ["Covalent bonds", "Ionic bonds", "Hydrogen bonds"], 0, "Built from practice test Q19 (answer: “Covalent bonds”). Peptide bonds are covalent bonds."],
+[65, "2", "Potassium chloride (KCl) is a salt that forms when K gives an electron to Cl. It is held together by…", ["Peptide bonds", "Ionic bonds", "Covalent bonds"], 1, "Built from practice test Q19 (answer: “Ionic bonds”). Electron transfer between a metal and a nonmetal makes an ionic bond."],
+[66, "2", "The ribose in ATP has five carbons. It is a…", ["Pentose sugar", "Phosphate group", "Hexose sugar", "Purine base"], 0, "Built from practice test Q20 (answer: “Pentose sugar”). A five-carbon sugar is a pentose."],
+[67, "2", "When ATP becomes ADP, energy is released by breaking a bond between its…", ["Pentose sugar and base", "Phosphate groups", "Purine bases"], 1, "Built from practice test Q20 (answer: “Phosphate groups”). ATP stores energy in the bonds between its three phosphate groups."],
+[68, "2", "The adenine in ATP is a double-ring nitrogen base called a…", ["Phosphate group", "Pyrimidine base", "Pentose sugar", "Purine base"], 3, "Built from practice test Q20 (answer: “Purine base”). Adenine is a purine (double-ring) base."],
+[69, "3", "Molecules with water-loving heads and water-fearing tails line up in two sheets, tails facing in. This forms the cell membrane's…", ["A phospholipid bilayer", "Nuclear envelope", "Cytoskeleton", "Cell wall"], 0, "Built from practice test Q21 (answer: “A phospholipid bilayer”). Cell membranes are a phospholipid bilayer."],
+[70, "3", "O2 and CO2 slip straight through the middle of the cell membrane because that middle layer of fatty tails is…", ["Hydrophilic", "Made of protein", "Charged", "Hydrophobic"], 3, "Built from practice test Q21 (answer: “Hydrophobic containing membrane”). The fatty-acid tails in the middle of the bilayer are hydrophobic, so small nonpolar molecules pass easily."],
+[71, "3", "The phosphate heads of the membrane face the watery fluid inside and outside the cell because they are…", ["Fatty", "Hydrophobic", "Hydrophilic", "Non-polar"], 2, "Built from practice test Q21 (answer: “Hydrophilic containing membrane”). The phosphate heads are hydrophilic and face water on both sides."],
+[72, "3", "Which term is a contradiction, because diffusion never uses ATP?", ["Channel protein diffusion", "Carrier mediated diffusion", "Simple diffusion", "Active diffusion"], 3, "Built from practice test Q22 (answer: “Active diffusion”). Diffusion is always passive (down the gradient), so \"active diffusion\" isn't a real process."],
+[73, "3", "O2 moves from the alveoli straight through the cell membranes into the blood with no help. This is…", ["Simple diffusion", "Carrier mediated diffusion", "Active transport", "Channel protein diffusion"], 0, "Built from practice test Q22 (answer: “Simple diffusion”). Small molecules crossing the bilayer on their own, down the gradient, is simple diffusion."],
+[74, "3", "Glucose enters a red blood cell down its gradient by binding a transporter that changes shape. No ATP is used. This is…", ["Channel protein diffusion", "Simple diffusion", "Carrier mediated diffusion", "Active transport"], 2, "Built from practice test Q22 (answer: “Carrier mediated diffusion”). A carrier protein moving something down its gradient is carrier-mediated (facilitated) diffusion."],
+[75, "3", "K+ leaks out of a resting neuron through open leakage channels. This is…", ["Simple diffusion", "Endocytosis", "Channel protein diffusion", "Active transport"], 2, "Built from practice test Q22 (answer: “Channel protein diffusion”). Ions pass through protein channels down their gradient."],
+[76, "3", "The Na+/K+ pump moves sodium out and potassium in against their gradients. This is…", ["Channel protein transport", "Carrier mediated transport", "Active transport"], 2, "Built from practice test Q23 (answer: “Active transport”). Moving substances against a gradient uses ATP: active transport."],
+[77, "3", "A membrane protein binds glucose, changes shape, and releases it on the other side. This is…", ["Carrier mediated transport", "Channel protein transport", "Simple diffusion"], 0, "Built from practice test Q23 (answer: “Carrier mediated transport”). A carrier protein that binds and flips is carrier-mediated transport."],
+[78, "3", "Water rushes into kidney cells through aquaporin pores. This is…", ["Active transport", "Carrier mediated transport", "Channel protein transport"], 2, "Built from practice test Q23 (answer: “Channel protein transport”). Aquaporins are protein channels."],
+[79, "3", "A white blood cell wraps its membrane around a bacterium and pulls it inside. This is…", ["Exocytosis", "Endocytosis"], 1, "Built from practice test Q24 (answer: “Endocytosis”). Bringing material into the cell in a vesicle is endocytosis."],
+[80, "3", "A neuron's vesicles fuse with the membrane and release ACh into the synapse. This is…", ["Exocytosis", "Endocytosis"], 0, "Built from practice test Q24 (answer: “Exocytosis”). Releasing vesicle contents outside the cell is exocytosis."],
+[81, "3", "A worn-out mitochondrion is broken down by digestive enzymes inside a membrane sac. Which organelle?", ["Lysosome", "Mitochondria", "Golgi apparatus", "Endoplasmic reticulum"], 0, "Built from practice test Q25 (answer: “Lysosome”). Lysosomes digest waste and worn-out parts."],
+[82, "3", "Leg muscle cells of a marathon runner are packed with which organelle to make ATP?", ["Golgi apparatus", "Endoplasmic reticulum", "Lysosome", "Mitochondria"], 3, "Built from practice test Q25 (answer: “Mitochondria”). Mitochondria make ATP by aerobic respiration."],
+[83, "3", "Which organelle packages proteins into vesicles and ships them out of the cell, like a post office?", ["Lysosome", "Mitochondria", "Endoplasmic reticulum", "Golgi apparatus"], 3, "Built from practice test Q25 (answer: “Golgi apparatus”). The Golgi modifies, packages and ships proteins."],
+[84, "3", "A network of membranes studded with ribosomes makes proteins for export. It is the rough…", ["Mitochondria", "Golgi apparatus", "Lysosome", "Endoplasmic reticulum"], 3, "Built from practice test Q25 (answer: “Endoplasmic reticulum”). Rough ER has ribosomes and makes proteins."],
+[85, "3", "A sperm cell swims using its long whip-like tail, called a…", ["Flagella", "Microvilli", "Plasma membrane", "Cilia"], 0, "Built from practice test Q26 (answer: “Flagella”). A flagellum moves the whole cell."],
+[86, "3", "Tiny hair-like projections sweep mucus up the trachea. Smoking paralyzes these…", ["Cilia", "Microvilli", "Plasma membrane", "Flagella"], 0, "Built from practice test Q26 (answer: “Cilia”). Cilia move material across the cell surface."],
+[87, "3", "Small-intestine cells have tiny finger-like folds that increase surface area for absorption, called…", ["Flagella", "Plasma membrane", "Microvilli", "Cilia"], 2, "Built from practice test Q26 (answer: “Microvilli”). Microvilli increase surface area; they don't move."],
+[88, "3", "Which structure forms the outer boundary of the cell and controls what enters and leaves?", ["Plasma membrane", "Flagella", "Microvilli", "Cilia"], 0, "Built from practice test Q26 (answer: “Plasma membrane”). The plasma membrane is selectively permeable."],
+[89, "3", "Between divisions, a cell's DNA is loose and spread out so genes can be read. This form is…", ["Chromosomes", "Chromatin"], 1, "Built from practice test Q27 (answer: “Chromatin”). Uncoiled DNA in interphase is chromatin."],
+[90, "3", "During metaphase you can see X-shaped, tightly coiled DNA under the microscope. These are…", ["Chromosomes", "Chromatin"], 0, "Built from practice test Q27 (answer: “Chromosomes”). DNA condenses into chromosomes for division."],
+[91, "3", "After transcription, non-coding segments are cut out of the mRNA. These are…", ["Exons", "Introns"], 1, "Built from practice test Q28 (answer: “Introns”). Introns are \"in the way\" and get removed."],
+[92, "3", "The segments that are spliced together and code for the protein are…", ["Introns", "Exons"], 1, "Built from practice test Q28 (answer: “Exons”). Exons are \"expressed\"."],
+[93, "3", "A ribosome reads mRNA and links amino acids into a protein. This is…", ["Transduction", "Translation", "Transcription"], 1, "Built from practice test Q29 (answer: “Translation”). Building a protein from mRNA is translation."],
+[94, "3", "In the nucleus, DNA is copied into mRNA. This is…", ["Transduction", "Transcription", "Translation"], 1, "Built from practice test Q29 (answer: “Transcription”). DNA → RNA is transcription."],
+[95, "3", "A sensory receptor converts light or pressure into a graded potential. This is…", ["Translation", "Transduction", "Transcription"], 1, "Built from practice test Q29 (answer: “Transduction”). Converting stimulus energy into an electrical signal is transduction."],
+[96, "3", "Chromatin condenses into chromosomes and the nuclear envelope breaks down. Which phase?", ["Prophase", "Metaphase", "Telophase", "Anaphase"], 0, "Built from practice test Q30 (answer: “Prophase”). Prophase is the first phase: chromosomes appear."],
+[97, "3", "Spindle fibers have attached and the chromosomes form a single line across the middle of the cell. Which phase?", ["Telophase", "Prophase", "Anaphase", "Metaphase"], 3, "Built from practice test Q30 (answer: “Metaphase”). Metaphase = middle."],
+[98, "3", "Sister chromatids are pulled apart toward opposite poles. Which phase?", ["Anaphase", "Metaphase", "Prophase", "Telophase"], 0, "Built from practice test Q30 (answer: “Anaphase”). Anaphase = apart."],
+[99, "3", "Two new nuclei form and the cell begins to pinch in two. Which phase?", ["Metaphase", "Telophase", "Prophase", "Anaphase"], 1, "Built from practice test Q30 (answer: “Telophase”). Telophase is the last phase, followed by cytokinesis."],
+[100, "4+5", "The skin itself (not counting the hypodermis) is made of how many main layers?", ["5", "2", "6", "4"], 1, "Built from practice test Q31 (answer: “2”). Epidermis and dermis."],
+[101, "4+5", "Epithelial, connective, muscle and nervous are how many tissue types?", ["2", "4", "5", "6"], 1, "Built from practice test Q31 (answer: “4”). There are 4 primary tissue types."],
+[102, "4+5", "How many lumbar vertebrae are in the lower back?", ["6", "5", "2", "4"], 1, "Built from practice test Q31 (answer: “5”). L1–L5."],
+[103, "4+5", "Astrocytes, oligodendrocytes, microglia, ependymal cells, Schwann cells and satellite cells: how many types of glial cells is that?", ["4", "2", "6", "5"], 2, "Built from practice test Q31 (answer: “6”). Four in the CNS and two in the PNS."],
+[104, "4+5", "The side of intestinal epithelium that faces the hollow inside of the gut is the…", ["Apical surface", "Basal surface"], 0, "Built from practice test Q32 (answer: “Apical surface”). The apical surface faces the lumen or outside."],
+[105, "4+5", "The side of an epithelium attached to the basement membrane is the…", ["Apical surface", "Basal surface"], 1, "Built from practice test Q32 (answer: “Basal surface”). The basal surface rests on the basement membrane."],
+[106, "4+5", "The trachea lining looks layered, but every cell touches the basement membrane. It is…", ["Pseudostratified columnar epithelium", "Stratified columnar epithelium", "stratified cuboidal epithelium"], 0, "Built from practice test Q33 (answer: “Pseudostratified columnar epithelium”). \"Pseudo\" = falsely layered."],
+[107, "4+5", "Part of the male urethra is lined with several cell layers, with tall cells on top. It is named…", ["stratified cuboidal epithelium", "Pseudostratified columnar epithelium", "Stratified columnar epithelium"], 2, "Built from practice test Q33 (answer: “Stratified columnar epithelium”). Name the epithelium by its apical cells: columnar on top."],
+[108, "4+5", "Sweat-gland ducts are lined with two layers of cube-shaped cells. This is…", ["Stratified columnar epithelium", "stratified cuboidal epithelium", "Pseudostratified columnar epithelium"], 1, "Built from practice test Q33 (answer: “stratified cuboidal epithelium”). Two or more layers of cube-shaped cells."],
+[109, "4+5", "Intercalated discs are found only between heart cells. That is an example of junctions differing by…", ["Structures", "Location", "Functions"], 1, "Built from practice test Q34 (answer: “Location”). Some junctions only occur in certain places."],
+[110, "4+5", "Desmosomes are protein \"rivets\" while gap junctions are protein tunnels. These junctions differ in…", ["Location", "Structures", "Functions"], 1, "Built from practice test Q34 (answer: “Structures”). They are built differently."],
+[111, "4+5", "Tight junctions stop leaks while gap junctions let ions pass between cells. These junctions differ in…", ["Location", "Functions", "Structures"], 1, "Built from practice test Q34 (answer: “Functions”). They do different jobs."],
+[112, "4+5", "Sweat glands release sweat by exocytosis without losing any of the cell. This is…", ["Holocrine", "Merocrine", "Apocrine"], 1, "Built from practice test Q35 (answer: “Merocrine”). Merocrine glands lose nothing."],
+[113, "4+5", "A mammary gland cell pinches off its top portion to release milk fat. This is…", ["Apocrine", "Holocrine", "Merocrine"], 0, "Built from practice test Q35 (answer: “Apocrine”). Apocrine: the apex pinches off."],
+[114, "4+5", "Sebaceous gland cells fill with oil and burst, releasing the whole cell. This is…", ["Apocrine", "Merocrine", "Holocrine"], 2, "Built from practice test Q35 (answer: “Holocrine”). Holocrine: the whole cell is released."],
+[115, "4+5", "Glands spread over most of the body open directly onto the skin surface and cool you with watery sweat. They are…", ["Eccrine", "Apocrine", "Sebaceous"], 0, "Built from practice test Q36 (answer: “Eccrine”). Eccrine sweat glands handle cooling."],
+[116, "4+5", "Sweat glands in the armpits and groin become active at puberty and their secretion causes body odor. They are…", ["Apocrine", "Eccrine", "Sebaceous"], 0, "Built from practice test Q36 (answer: “Apocrine”). Apocrine sweat glands are in the axillae and groin."],
+[117, "4+5", "A teenager's oil glands get clogged and cause acne. These are…", ["Apocrine", "Sebaceous", "Eccrine"], 1, "Built from practice test Q36 (answer: “Sebaceous”). Sebaceous glands secrete sebum into hair follicles."],
+[118, "4+5", "A fine network of fibers forms the internal framework of lymph nodes and the spleen. This is…", ["Adipose", "Dense irregular", "Reticular"], 2, "Built from practice test Q37 (answer: “Reticular”). Reticular tissue is a supporting mesh."],
+[119, "4+5", "Fat under the skin stores energy and insulates. This is…", ["Dense irregular", "Reticular", "Adipose"], 2, "Built from practice test Q37 (answer: “Adipose”). Adipose tissue is fat."],
+[120, "4+5", "The dermis resists pulling from every direction because its collagen runs every which way. It is…", ["Reticular", "Dense regular", "Dense irregular", "Adipose"], 2, "Built from practice test Q37 (answer: “Dense irregular”). Irregular fiber direction resists stress from all sides."],
+[121, "4+5", "Epidermis, dermis and hypodermis: how many layers of the integument is that?", ["3", "5", "4"], 0, "Built from practice test Q38 (answer: “3”). Three layers."],
+[122, "4+5", "How many layers does the epidermis on your forearm (thin skin) have?", ["3", "5", "4"], 2, "Built from practice test Q38 (answer: “4”). Thin skin lacks the stratum lucidum, so it has 4."],
+[123, "4+5", "The thick skin on your palms has an extra clear layer, the stratum lucidum. How many epidermal layers in total?", ["5", "3", "4"], 0, "Built from practice test Q38 (answer: “5”). Thick skin has 5."],
+[124, "4+5", "The ridges that leave fingerprints on a glass are called…", ["Melanin lines", "Cleavage lines", "Friction ridges"], 2, "Built from practice test Q39 (answer: “Friction ridges”). Friction ridges improve grip and are unique to each person."],
+[125, "4+5", "A surgeon cuts parallel to the collagen bundles in the dermis so the scar is thin. She follows…", ["Cleavage lines", "Melanin lines", "Friction ridges"], 0, "Built from practice test Q39 (answer: “Cleavage lines”). Cuts along cleavage (tension) lines heal better."],
+[126, "4+5", "Which of these is NOT a real skin marking used by surgeons?", ["Friction ridges", "Cleavage lines", "Melanin lines"], 2, "Built from practice test Q39 (answer: “Melanin lines”). Melanin is skin pigment; there are no \"melanin lines\"."],
+[127, "4+5", "A patient has a pearly bump on the nose that rarely spreads. It is the most common skin cancer:", ["Melanoma", "Squamous cell", "Basal cell"], 2, "Built from practice test Q40 (answer: “Basal cell”). Basal cell carcinoma is the most common and least likely to spread."],
+[128, "4+5", "A scaly red patch on a farmer's lip grows and can spread to lymph nodes if untreated. Likely…", ["Melanoma", "Basal cell", "Squamous cell"], 2, "Built from practice test Q40 (answer: “Squamous cell”). Squamous cell carcinoma is the second most common and can spread."],
+[129, "4+5", "A mole with an irregular border that is changing color is the most dangerous skin cancer:", ["Basal cell", "Squamous cell", "Melanoma"], 2, "Built from practice test Q40 (answer: “Melanoma”). Melanoma starts in melanocytes and spreads quickly (ABCDE rule)."],
+[130, "4+5", "A burn is charred and painless because the nerve endings are destroyed. This third-degree burn is…", ["Damage to two layers of the integument", "Damage on the top layer of the integument", "Damage to all three layers of the integument"], 2, "Built from practice test Q41 (answer: “Damage to all three layers of the integument”). Full-thickness burns destroy all layers, including nerve endings."],
+[131, "4+5", "A burn from a pot of boiling water causes painful blisters. This second-degree burn is…", ["Damage to all three layers of the integument", "Damage on the top layer of the integument", "Damage to two layers of the integument"], 2, "Built from practice test Q41 (answer: “Damage to two layers of the integument”). Blisters mean damage reaches the dermis."],
+[132, "4+5", "A mild sunburn is red and sore with no blisters. This is…", ["Damage on the top layer of the integument", "Damage to all three layers of the integument", "Damage to two layers of the integument"], 0, "Built from practice test Q41 (answer: “Damage on the top layer of the integument”). First-degree burns affect only the epidermis."],
+[133, "6", "An adult's femur shaft is cut open and the central cavity is filled with fatty tissue. This is…", ["Calcium", "Yellow bone marrow", "Magnesium", "Red bone marrow"], 1, "Built from practice test Q42 (answer: “Yellow bone marrow”). In adults the medullary cavity holds fatty yellow marrow."],
+[134, "6", "Blood calcium drops, and the body pulls this mineral out of the bone matrix to restore it.", ["Calcium", "Iron", "Magnesium", "Yellow bone marrow"], 0, "Built from practice test Q42 (answer: “Calcium”). Bone is the body's calcium reserve."],
+[135, "6", "Besides calcium and phosphate, bone also stores this mineral, which enzymes need in order to use ATP:", ["Magnesium", "Iron", "Sodium", "Yellow bone marrow"], 0, "Built from practice test Q42 (answer: “Magnesium”). Bone stores magnesium as well as calcium and phosphate."],
+[136, "6", "On a cut femur, where do you find the hard outer shell of compact bone?", ["Only the epiphysis", "Entire long bone", "Only the diaphysis", "Only the metaphysis"], 1, "Built from practice test Q43 (answer: “Entire long bone”). Compact bone covers the whole outer surface of a long bone."],
+[137, "6", "The shaft of a long bone, between its two ends, is the…", ["Physis", "Metaphysis", "Diaphysis", "Epiphysis"], 2, "Built from practice test Q43 (answer: “Only the diaphysis”). The diaphysis is the shaft."],
+[138, "6", "The rounded end of the femur that forms the hip joint is the…", ["Metaphysis", "Diaphysis", "Epiphysis", "Physis"], 2, "Built from practice test Q43 (answer: “Only the epiphysis”). The epiphysis is the end of a long bone."],
+[139, "6", "The flared region where the shaft widens toward the end of a long bone is the…", ["Epiphysis", "Physis", "Metaphysis", "Diaphysis"], 2, "Built from practice test Q43 (answer: “Only the metaphysis”). The metaphysis sits between diaphysis and epiphysis."],
+[140, "6", "A child's knee X-ray shows a dark line near the end of the femur where cartilage is still growing. This growth plate is also called the…", ["Diaphysis", "Epiphysis", "Physis", "Metaphysis"], 2, "Built from practice test Q44 (answer: “Physis”). The growth plate is the physis (epiphyseal plate)."],
+[141, "6", "In an adult, red bone marrow is still found in the spongy bone of the long bone's ends, the…", ["Metaphysis", "Physis", "Epiphysis", "Diaphysis"], 2, "Built from practice test Q44 (answer: “Epiphysis”). The epiphyses contain spongy bone with red marrow."],
+[142, "6", "The wide neck region of a long bone, between the shaft and the end, is the…", ["Diaphysis", "Epiphysis", "Metaphysis", "Physis"], 2, "Built from practice test Q44 (answer: “Metaphysis”). The metaphysis connects the diaphysis to the physis and epiphysis."],
+[143, "6", "The medullary cavity runs through the center of which part of a long bone?", ["Epiphysis", "Diaphysis", "Metaphysis", "Physis"], 1, "Built from practice test Q44 (answer: “Diaphysis”). The medullary cavity is inside the shaft."],
+[144, "6", "Under the microscope, compact bone shows rings of matrix around a central canal. Each ring system is the bone's functional unit, the…", ["Central canal", "Osteon", "Perforating canal", "Lacuna"], 1, "Built from practice test Q45 (answer: “Osteon”). The osteon (Haversian system) is the functional unit."],
+[145, "6", "The blood vessels and nerves that run lengthwise through the middle of each osteon are in the…", ["Central canal", "Canaliculi", "Perforating canal", "Lacuna"], 0, "Built from practice test Q45 (answer: “Central canal”). The central (Haversian) canal runs along the osteon."],
+[146, "6", "Canals at right angles to the osteons connect the central canals to each other and to the periosteum. These are…", ["Canaliculi", "Central canal", "Lacuna", "Perforating canal"], 3, "Built from practice test Q45 (answer: “Perforating canal”). Perforating (Volkmann's) canals run crosswise."],
+[147, "6", "Looking at a slide of compact bone, you see tiny dark spaces between the rings. Each space is a…", ["Lacuna", "Perforating canal", "Osteon", "Central canal"], 0, "Built from practice test Q45 (answer: “Lacuna”). Lacunae are the small cavities that hold osteocytes."],
+[148, "6", "A mature bone cell is trapped in hardened matrix. The small cavity it lives in is a…", ["Lamellae", "Lacuna", "Canaliculi", "Perforating canal"], 1, "Built from practice test Q46 (answer: “Lacuna”). Osteocytes live in lacunae."],
+[149, "6", "Osteocytes pass nutrients to each other through tiny channels radiating from their cavities. These are…", ["Perforating canal", "Lacuna", "Canaliculi", "Lamellae"], 2, "Built from practice test Q46 (answer: “Canaliculi”). Canaliculi are \"little canals\" linking lacunae."],
+[150, "6", "A nutrient artery enters the bone from the periosteum and reaches the central canals through a…", ["Lacuna", "Lamellae", "Canaliculi", "Perforating canal"], 3, "Built from practice test Q46 (answer: “Perforating canal”). Perforating canals carry vessels in from the surface."],
+[151, "6", "The concentric rings of mineralized matrix in an osteon are…", ["Perforating canal", "Lacuna", "Lamellae", "Canaliculi"], 2, "Built from practice test Q46 (answer: “Lamellae”). Lamellae are the layers of matrix."],
+[152, "6", "The flat bones of a fetus's skull form directly from sheets of mesenchyme. This is intramembranous ossification:", ["New bone developing from physis", "New bone developing from undifferentiated connective tissue", "New bone development from hyaline cartilage"], 1, "Built from practice test Q47 (answer: “New bone developing from undifferentiated connective tissue”). Intramembranous ossification builds bone straight from mesenchyme."],
+[153, "6", "A fetus's femur starts as a cartilage model that is gradually replaced by bone. This is endochondral ossification:", ["New bone developing from undifferentiated connective tissue", "New bone developing from physis", "New bone development from hyaline cartilage"], 2, "Built from practice test Q47 (answer: “New bone development from hyaline cartilage”). Endochondral ossification replaces hyaline cartilage with bone."],
+[154, "6", "A child grows taller as new bone is added at the growth plate. This lengthening is…", ["New bone developing from undifferentiated connective tissue", "New bone development from hyaline cartilage only in the fetus", "New bone developing from physis"], 2, "Built from practice test Q47 (answer: “New bone developing from physis”). Longitudinal growth happens at the physis."],
+[155, "6", "After years of weightlifting, a person's arm bones become thicker. This is…", ["Appositional growth", "Longitudinal growth"], 0, "Built from practice test Q48 (answer: “Appositional growth”). Appositional growth adds bone to the outer surface, increasing diameter."],
+[156, "6", "A teenager grows 3 inches taller in a year. Their long bones are showing…", ["Longitudinal growth", "Appositional growth"], 0, "Built from practice test Q48 (answer: “Longitudinal growth”). Growth in length happens at the growth plates."],
+[157, "6", "A 6-year-old's forearm bone bends and cracks on one side only. This is a ___ fracture.", ["Open", "Closed", "Comminuted", "Greenstick"], 3, "Built from practice test Q49 (answer: “Greenstick”). Children's flexible bones bend like a green twig."],
+[158, "6", "After a car crash, an X-ray shows the bone shattered into many fragments. This is a ___ fracture.", ["Closed", "Comminuted", "Greenstick", "Open"], 1, "Built from practice test Q49 (answer: “Comminuted”). Comminuted means broken into three or more pieces."],
+[159, "6", "After a fall, the broken end of a bone sticks out through the skin. This is a(n) ___ fracture.", ["Greenstick", "Comminuted", "Closed", "Open"], 3, "Built from practice test Q49 (answer: “Open”). An open (compound) fracture breaks the skin."],
+[160, "6", "A bone is broken but the skin over it is intact. This is a ___ fracture.", ["Comminuted", "Open", "Greenstick", "Closed"], 3, "Built from practice test Q49 (answer: “Closed”). A closed (simple) fracture doesn't break the skin."],
+[161, "6", "At the end of puberty, rising estrogen and testosterone close the growth plates. These are…", ["Parathyroid hormone", "Growth hormone", "Calcitonin", "Sex hormones"], 3, "Built from practice test Q50 (answer: “Sex hormones”). Sex hormones cause a growth spurt and then close the physes."],
+[162, "6", "Blood calcium is low, so a hormone tells osteoclasts to break down bone and release calcium. Which hormone?", ["Growth hormone", "Sex hormones", "Calcitonin", "Parathyroid hormone"], 3, "Built from practice test Q50 (answer: “Parathyroid hormone”). PTH raises blood calcium."],
+[163, "6", "Blood calcium is high, so a thyroid hormone helps deposit calcium into bone. Which hormone?", ["Calcitonin", "Growth hormone", "Parathyroid hormone", "Sex hormones"], 0, "Built from practice test Q50 (answer: “Calcitonin”). Calcitonin lowers blood calcium."],
+[164, "6", "A child with a pituitary tumor grows extremely tall (gigantism). Which hormone is in excess?", ["Parathyroid hormone", "Calcitonin", "Sex hormones", "Growth hormone"], 3, "Built from practice test Q50 (answer: “Growth hormone”). Too much growth hormone before the plates close causes gigantism."],
+[165, "7+8+9", "The only bony joint attaching the shoulder girdle and arm to the axial skeleton is the…", ["Sternoclavicular joint", "Costochondral joint", "Acromioclavicular joint", "Glenohumeral joint"], 0, "Built from practice test Q51 (answer: “Sternoclavicular joint”). The SC joint links clavicle to sternum."],
+[166, "7+8+9", "A hockey player falls onto the point of the shoulder and \"separates\" it. Which joint, between clavicle and scapula, is injured?", ["Costochondral joint", "Acromioclavicular joint", "Sternoclavicular joint", "Glenohumeral joint"], 1, "Built from practice test Q51 (answer: “Acromioclavicular joint”). A shoulder separation is an AC joint injury."],
+[167, "7+8+9", "The ball-and-socket joint between the head of the humerus and the scapula is the…", ["Costochondral joint", "Glenohumeral joint", "Sternoclavicular joint", "Acromioclavicular joint"], 1, "Built from practice test Q51 (answer: “Glenohumeral joint”). The glenohumeral joint is the main shoulder joint."],
+[168, "7+8+9", "After a hard cough, a patient has pain at the front of the chest where a rib meets its cartilage. Which joint?", ["Acromioclavicular joint", "Costochondral joint", "Sternoclavicular joint", "Glenohumeral joint"], 1, "Built from practice test Q51 (answer: “Costochondral joint”). Costochondral joints join ribs to costal cartilage."],
+[169, "7+8+9", "A U-shaped bone in the neck anchors the tongue and touches no other bone. It is the…", ["Sesamoid of great toe", "Hyoid", "Patella"], 1, "Built from practice test Q52 (answer: “Hyoid”). The hyoid is held only by muscles and ligaments."],
+[170, "7+8+9", "The kneecap is a sesamoid bone that sits inside the quadriceps tendon. It is the…", ["Hyoid", "Patella", "Sesamoid of great toe"], 1, "Built from practice test Q52 (answer: “Patella”). The patella is the largest sesamoid bone."],
+[171, "7+8+9", "A ballet dancer has pain under the ball of the big toe, where two tiny bones sit inside a tendon. These are the…", ["Hyoid", "Patella", "Sesamoid of great toe"], 2, "Built from practice test Q52 (answer: “Sesamoid of great toe”). Sesamoids under the first metatarsal head can become inflamed."],
+[172, "7+8+9", "An elderly woman with osteoporosis develops a rounded \"hunchback\" upper back. This is…", ["Kyphosis", "Scoliosis", "Lordosis"], 0, "Built from practice test Q53 (answer: “Kyphosis”). Kyphosis is an exaggerated thoracic curve."],
+[173, "7+8+9", "At a school screening, one shoulder sits higher and the spine curves sideways in an S-shape. This is…", ["Lordosis", "Kyphosis", "Scoliosis"], 2, "Built from practice test Q53 (answer: “Scoliosis”). Scoliosis is a lateral curve (10° or more)."],
+[174, "7+8+9", "Late in pregnancy, a woman develops a \"swayback\" lower back. This is…", ["Lordosis", "Kyphosis", "Scoliosis"], 0, "Built from practice test Q53 (answer: “Lordosis”). Lordosis is an exaggerated lumbar curve."],
+[175, "7+8+9", "A dentist pulls a tooth by tearing the periodontal ligament. Which peg-in-socket joint is this?", ["Amphiarthrosis", "Gomphosis", "Diarthrosis"], 1, "Built from practice test Q54 (answer: “Gomphosis”). A gomphosis holds a tooth in its socket."],
+[176, "7+8+9", "The knee moves freely through a wide range. It is a…", ["Gomphosis", "Diarthrosis", "Amphiarthrosis"], 1, "Built from practice test Q54 (answer: “Diarthrosis”). Diarthroses are freely movable (synovial) joints."],
+[177, "7+8+9", "The pubic symphysis moves only slightly during childbirth. It is a(n)…", ["Amphiarthrosis", "Diarthrosis", "Gomphosis"], 0, "Built from practice test Q54 (answer: “Amphiarthrosis”). Amphiarthroses are slightly movable."],
+[178, "7+8+9", "The shoulder dislocates more than any other joint because its huge range of motion comes with greater…", ["Stability", "Instability", "Ligamentous attachments"], 1, "Built from practice test Q55 (answer: “Instability”). More movement means less stability."],
+[179, "7+8+9", "The hip has a deep socket and less range than the shoulder. In exchange it has greater…", ["Range of motion", "Stability", "Instability"], 1, "Built from practice test Q55 (answer: “Stability”). Less movement means more stability."],
+[180, "7+8+9", "After a bad ankle sprain, the joint feels loose because of damage to its…", ["Growth plates", "Muscle bellies", "Ligamentous attachments"], 2, "Built from practice test Q55 (answer: “Ligamentous attachments”). Ligaments connect bone to bone and stabilize joints."],
+[181, "7+8+9", "The most common ankle sprain (rolling the ankle inward) tears the anterior ___ ligament.", ["Talofibular", "Talocrural", "Talonavicular"], 0, "Built from practice test Q56 (answer: “Talofibular”). The anterior talofibular ligament is the most often sprained."],
+[182, "7+8+9", "Pointing your toes and pulling them up happens at the joint between the tibia, fibula and talus, the…", ["Talocrural", "Talonavicular", "Talofibular"], 0, "Built from practice test Q56 (answer: “Talocrural”). The talocrural joint is the true ankle joint."],
+[183, "7+8+9", "In the midfoot, the joint between the talus and the navicular bone is the…", ["Talofibular", "Talocrural", "Talonavicular"], 2, "Built from practice test Q56 (answer: “Talonavicular”). The name gives the two bones: talus + navicular."],
+[184, "7+8+9", "The bones of your fingers are small but longer than they are wide. They are classified as…", ["Long", "Short", "Irregular", "Flat"], 0, "Built from practice test Q57 (answer: “Long”). Phalanges are long bones."],
+[185, "7+8+9", "Vertebrae have complex shapes that fit no other category. They are…", ["Short", "Flat", "Long", "Irregular"], 3, "Built from practice test Q57 (answer: “Irregular”). Vertebrae and facial bones are irregular."],
+[186, "7+8+9", "The cube-shaped carpals of the wrist are…", ["Long", "Irregular", "Short", "Flat"], 2, "Built from practice test Q57 (answer: “Short”). Carpals and tarsals are short bones."],
+[187, "7+8+9", "The sternum, scapula and skull bones are thin and plate-like. They are…", ["Long", "Flat", "Short", "Irregular"], 1, "Built from practice test Q57 (answer: “Flat”). Flat bones protect organs and anchor muscles."],
+[188, "7+8+9", "Standing up on your tiptoes, the prime mover is the…", ["Quadriceps", "Hamstring group", "Gastrocnemius"], 2, "Built from practice test Q58 (answer: “Gastrocnemius”). The gastrocnemius plantar flexes the ankle."],
+[189, "7+8+9", "Rising from a deep squat, which group straightens the knee?", ["Quadriceps", "Gastrocnemius", "Hamstring group"], 0, "Built from practice test Q58 (answer: “Quadriceps”). The quadriceps extend the knee."],
+[190, "7+8+9", "Bending your knee to bring your heel toward your buttock uses the…", ["Gastrocnemius", "Hamstring group", "Quadriceps"], 1, "Built from practice test Q58 (answer: “Hamstring group”). The hamstrings flex the knee."],
+[191, "7+8+9", "The elbow only bends and straightens. It is which joint type?", ["Ball and socket", "Axial", "Hinge", "Gliding"], 2, "Built from practice test Q59 (answer: “Hinge”). Hinge joints move in one plane."],
+[192, "7+8+9", "Joints that move around a single axis, like the atlas turning on the axis to shake your head \"no\", are described as…", ["Gliding", "Ball and socket", "Axial (uniaxial)"], 2, "Built from practice test Q59 (answer: “Axial”). Uniaxial joints rotate or bend around one axis."],
+[193, "7+8+9", "A pitcher swings the arm in a full circle at the shoulder. Which joint type allows circumduction?", ["Ball and socket", "Hinge", "Axial", "Gliding"], 0, "Built from practice test Q59 (answer: “Ball and socket”). Ball-and-socket joints move in all planes."],
+[194, "7+8+9", "The small bones of the wrist slide over each other. This is a ___ joint.", ["Hinge", "Gliding", "Ball and socket", "Axial"], 1, "Built from practice test Q59 (answer: “Gliding”). Gliding (plane) joints slide past each other."],
+[195, "7+8+9", "After all growth plates fuse, how many bones does the adult skeleton have?", ["180", "150", "245", "206"], 3, "Built from practice test Q60 (answer: “206”). About 270 bones at birth fuse down to 206."],
+[196, "10+11", "Your biceps is striated, has many nuclei per cell, and moves only when you decide. It is…", ["Skeletal", "Smooth", "Cardiac"], 0, "Built from practice test Q61 (answer: “Skeletal”). Skeletal muscle is striated and voluntary."],
+[197, "10+11", "Muscle with intercalated discs keeps beating even while you sleep. It is…", ["Skeletal", "Cardiac", "Smooth"], 1, "Built from practice test Q61 (answer: “Cardiac”). Cardiac muscle is striated and involuntary."],
+[198, "10+11", "The walls of the intestines squeeze food along without stripes and without your control. This is…", ["Cardiac", "Smooth", "Skeletal"], 1, "Built from practice test Q61 (answer: “Smooth”). Smooth muscle is non-striated and involuntary."],
+[199, "10+11", "The dense irregular sheath around the whole biceps muscle is the…", ["Endomysium", "Perimysium", "Epimysium"], 2, "Built from practice test Q62 (answer: “Epimysium”). Epi = upon: it covers the whole muscle."],
+[200, "10+11", "In a steak, the visible \"grain\" is bundles of fibers. Each bundle is wrapped in…", ["Epimysium", "Endomysium", "Perimysium"], 2, "Built from practice test Q62 (answer: “Perimysium”). Peri = around the fascicles."],
+[201, "10+11", "Each individual muscle fiber is surrounded by a thin layer called the…", ["Perimysium", "Epimysium", "Endomysium"], 2, "Built from practice test Q62 (answer: “Endomysium”). Endo = within, around each fiber."],
+[202, "10+11", "Tunnels of sarcolemma carry the action potential deep into the muscle fiber. These are…", ["Terminal cisternae of the sarcoplasmic reticulum", "Myofibrils", "T tubule"], 2, "Built from practice test Q63 (answer: “T tubule”). Transverse (T) tubules spread the signal inward."],
+[203, "10+11", "The enlarged sacs on either side of a T tubule that store and release calcium are the…", ["Sarcolemma", "T tubule", "Terminal cisternae of the sarcoplasmic reticulum"], 2, "Built from practice test Q63 (answer: “Terminal cisternae of the sarcoplasmic reticulum”). The terminal cisternae release Ca2+ to trigger contraction."],
+[204, "10+11", "Curling a dumbbell up, your biceps shortens while it contracts. This is…", ["Eccentric", "Concentric", "Isometric"], 1, "Built from practice test Q64 (answer: “Concentric”). Concentric = the muscle shortens."],
+[205, "10+11", "Slowly lowering the dumbbell, your biceps lengthens while still contracting. This is…", ["Isometric", "Eccentric", "Concentric"], 1, "Built from practice test Q64 (answer: “Eccentric”). Eccentric = the muscle lengthens under load."],
+[206, "10+11", "Holding a wall sit for 60 seconds, your thigh muscles neither shorten nor lengthen. This is…", ["Eccentric", "Isometric", "Concentric"], 1, "Built from practice test Q64 (answer: “Isometric”). Isometric = same length."],
+[207, "10+11", "A marathoner's leg muscles are red, packed with mitochondria and slow to tire. They are mostly…", ["Fast oxidative", "Slow oxidative", "Fast glycolytic"], 1, "Built from practice test Q65 (answer: “Slow oxidative”). Slow oxidative fibers are built for endurance."],
+[208, "10+11", "An 800-m runner relies on intermediate fibers that are fairly fast and fairly fatigue-resistant. These are…", ["Fast oxidative", "Slow oxidative", "Fast glycolytic"], 0, "Built from practice test Q65 (answer: “Fast oxidative”). Fast oxidative fibers are the in-between type."],
+[209, "10+11", "A shot-putter needs one quick, powerful burst from large white fibers that tire fast. These are…", ["Fast oxidative", "Slow oxidative", "Fast glycolytic"], 2, "Built from practice test Q65 (answer: “Fast glycolytic”). Fast glycolytic fibers use anaerobic glycolysis for power."],
+[210, "10+11", "After six weeks in a cast, a patient's arm muscles are visibly thinner. This is…", ["Atrophy", "Hypertrophy"], 0, "Built from practice test Q66 (answer: “Atrophy”). Use it or lose it: disuse causes atrophy."],
+[211, "10+11", "After months of weight training, a lifter's muscle fibers get bigger in diameter. This is…", ["Atrophy", "Hypertrophy"], 1, "Built from practice test Q66 (answer: “Hypertrophy”). Hypertrophy is an increase in fiber size."],
+[212, "10+11", "During a contraction, where do actin and myosin actually slide past each other to shorten the muscle?", ["In the tendon", "In the epimysium", "Within each sarcomere", "In the T tubules"], 2, "Built from practice test Q67 (answer: “True”). The practice test answer is True: the sarcomere is where contraction occurs."],
+[213, "10+11", "At rest, myosin can't grab actin because tropomyosin blocks it. Which ion binds troponin to uncover the binding sites?", ["Potassium", "Calcium", "Sodium"], 1, "Built from practice test Q68 (answer: “Calcium”). Ca2+ binding troponin starts contraction."],
+[214, "10+11", "This positive ion is found mostly inside the cell at rest and leaves during repolarization.", ["Calcium", "Sodium", "Potassium"], 2, "Built from practice test Q68 (answer: “Potassium”). K+ lives inside the cell."],
+[215, "10+11", "This positive ion is found mostly outside the cell at rest and rushes in to depolarize it.", ["Potassium", "Calcium", "Sodium"], 2, "Built from practice test Q68 (answer: “Sodium”). Na+ lives outside the cell."],
+[216, "10+11", "Which filament has binding sites covered by troponin and tropomyosin and is pulled toward the M line?", ["Myosin", "Actin"], 1, "Built from practice test Q69 (answer: “Actin”). Actin is the thin filament that moves."],
+[217, "10+11", "Which filament has heads that grab and pull, but does not move itself?", ["Myosin", "Actin"], 0, "Built from practice test Q69 (answer: “Myosin”). Myosin is the thick filament."],
+[218, "10+11", "After a curl, how does your biceps return to its resting length when you straighten your elbow?", ["It relaxes and is pulled long by the triceps and gravity", "It contracts eccentrically on its own with no load", "It pushes itself longer"], 0, "Built from practice test Q70 (answer: “True”). The practice test answer is True: muscles can only pull (shorten), and extension is just going back to resting."],
+[219, "12", "A runner has a painful benign growth of nerve tissue between two toes. This is a…", ["Chiasm", "Neuroma", "Ganglia"], 1, "Built from practice test Q71 (answer: “Neuroma”). A neuroma is a tumor or thickening of nerve tissue."],
+[220, "12", "Each dorsal root has a swelling that holds the cell bodies of sensory neurons. This cluster in the PNS is a…", ["Nucleus", "Ganglia", "Chiasm", "Neuroma"], 1, "Built from practice test Q71 (answer: “Ganglia”). Clusters of cell bodies in the PNS are ganglia."],
+[221, "12", "A pituitary tumor presses on the spot where the optic nerves cross, causing loss of side vision. That spot is the optic…", ["Neuroma", "Ganglia", "Chiasm", "Tract"], 2, "Built from practice test Q71 (answer: “Chiasm”). The optic chiasm sits just above the pituitary."],
+[222, "12", "Gray matter is mostly made of neuron cell bodies, also called…", ["Axon hillock", "Soma", "Dendrite", "Glial"], 1, "Built from practice test Q72 (answer: “Soma”). The soma is the cell body."],
+[223, "12", "A neuron has many short, branching processes covered in receptors that collect incoming signals. These are…", ["Axon hillock", "Glial", "Soma", "Dendrite"], 3, "Built from practice test Q72 (answer: “Dendrite”). Dendrites are the receiving branches."],
+[224, "12", "Where on the neuron do incoming signals add up and the action potential get triggered (\"quality control\")?", ["Soma", "Axon hillock", "Glial", "Dendrite"], 1, "Built from practice test Q72 (answer: “Axon hillock”). The axon hillock is the trigger zone."],
+[225, "12", "Which cells support and protect neurons but do not send action potentials?", ["Axon hillock", "Glial", "Dendrite", "Soma"], 1, "Built from practice test Q72 (answer: “Glial”). Glia = glue: support cells, not part of the neuron."],
+[226, "12", "Which part of a neuron contains the nucleus and makes the cell's proteins?", ["Dendrite", "Axon", "Soma"], 2, "Built from practice test Q73 (answer: “Soma”). The soma is the neuron's \"house\"."],
+[227, "12", "A neurotransmitter crosses the synapse and binds receptors on the next neuron's…", ["Axon", "Dendrite", "Soma"], 1, "Built from practice test Q73 (answer: “Dendrite”). Dendrites receive signals."],
+[228, "12", "A single fiber carries signals away from the soma, all the way from your spine to your toes. It is the…", ["Dendrite", "Axon", "Soma"], 1, "Built from practice test Q73 (answer: “Axon”). Axons carry signals away from the cell body."],
+[229, "12", "Which glial cell myelinates axons in the sciatic nerve, part of the PNS?", ["Schwann cell", "Oligodendrocyte", "Astrocyte", "Microglia"], 0, "Built from practice test Q74 (answer: “Schwann cell”). Schwann cells myelinate in the PNS."],
+[230, "12", "Star-shaped glial cells wrap brain capillaries and help form the blood-brain barrier. They are…", ["Schwann cell", "Microglia", "Oligodendrocyte", "Astrocyte"], 3, "Built from practice test Q74 (answer: “Astrocyte”). Astrocytes support CNS neurons and form the BBB."],
+[231, "12", "Multiple sclerosis destroys myelin in the brain and spinal cord. Which cells make that myelin?", ["Astrocyte", "Schwann cell", "Oligodendrocyte", "Microglia"], 2, "Built from practice test Q74 (answer: “Oligodendrocyte”). Oligodendrocytes myelinate CNS axons."],
+[232, "12", "After a brain injury, small immune cells eat debris and bacteria. They are…", ["Microglia", "Schwann cell", "Astrocyte", "Oligodendrocyte"], 0, "Built from practice test Q74 (answer: “Microglia”). Microglia handle immune surveillance and phagocytosis."],
+[233, "12", "A neuron that is not sending a signal sits at its resting membrane potential of…", ["-55", "-90", "+30", "-70"], 3, "Built from practice test Q75 (answer: “-70”). Resting potential is about −70 mV."],
+[234, "12", "A stimulus depolarizes a neuron. At what voltage do the voltage-gated Na+ channels open and an action potential fire?", ["-90", "-70", "-55", "+30"], 2, "Built from practice test Q75 (answer: “-55”). Threshold is −55 mV."],
+[235, "12", "At the peak of an action potential, the inside of the neuron reaches about…", ["-70", "-55", "+30", "0"], 2, "Built from practice test Q75 (answer: “+30”). The spike tops out near +30 mV."],
+[236, "12", "Because K+ channels stay open too long, the membrane briefly dips to about…", ["-55", "-70", "-90", "+30"], 2, "Built from practice test Q75 (answer: “-90”). Hyperpolarization dips to about −90 mV."],
+[237, "12", "Several small EPSPs arrive close together and add up at the axon hillock until they reach threshold. This is…", ["Graded", "Summation", "Tympanic"], 1, "Built from practice test Q76 (answer: “Summation”). Summation stacks potentials on top of each other."],
+[238, "12", "A weak stimulus causes a small local depolarization that fades back to resting without reaching −55. This is a ___ potential.", ["Summation", "Action", "Graded"], 2, "Built from practice test Q76 (answer: “Graded”). Graded potentials are local and proportional to the stimulus."],
+[239, "12", "The eardrum is also called the ___ membrane.", ["Graded", "Synaptic", "Tympanic", "Basilar"], 2, "Built from practice test Q76 (answer: “Tympanic”). The tympanic membrane vibrates with sound."],
+[240, "12", "In saltatory conduction, the action potential jumps between the gaps in myelin called…", ["Space junctions", "Nodes of Ranvier", "Gap junctions"], 1, "Built from practice test Q77 (answer: “Nodes of Ranvier”). Nodes of Ranvier are the unmyelinated gaps."],
+[241, "12", "Heart muscle cells pass ions directly to their neighbors so they contract together. They are connected by…", ["Nodes of Ranvier", "Gap junctions", "Tight junctions"], 1, "Built from practice test Q77 (answer: “Gap junctions”). Gap junctions are tunnels between cells."],
+[242, "12", "Which of these is NOT a real type of cell junction?", ["Tight junctions", "Desmosomes", "Gap junctions", "Space junctions"], 3, "Built from practice test Q77 (answer: “Space junctions”). There is no such thing as a \"space junction\"."],
+[243, "12", "Na+ rushes in and the membrane climbs from −55 to +30 mV. This is…", ["Repolarization", "Depolarization period", "Refractory period", "Hyperpolarization period"], 1, "Built from practice test Q78 (answer: “Depolarization period”). Depolarization makes the inside positive."],
+[244, "12", "K+ flows out and the membrane falls from +30 back toward resting. This is…", ["Hyperpolarization period", "Depolarization period", "Repolarization"], 2, "Built from practice test Q78 (answer: “Repolarization”). Repolarization restores the negative inside."],
+[245, "12", "Right after an action potential, a second stimulus fails to trigger another one. The neuron is in its…", ["Refractory period", "Hyperpolarization period", "Repolarization", "Depolarization period"], 0, "Built from practice test Q78 (answer: “Refractory period”). During the absolute refractory period no new AP can start."],
+[246, "12", "The membrane briefly dips to −90 mV, below resting. This is the…", ["Depolarization period", "Hyperpolarization period", "Repolarization"], 1, "Built from practice test Q78 (answer: “Hyperpolarization period”). Hyperpolarization overshoots resting."],
+[247, "12", "An action potential reaches the synaptic end bulb and voltage-gated channels open. Which ion enters and triggers vesicle release?", ["Sodium", "Calcium", "Potassium", "ACh"], 1, "Built from practice test Q79 (answer: “Calcium”). Ca2+ entry causes exocytosis of the vesicles."],
+[248, "12", "Which ion's outflow brings a muscle fiber's membrane back toward resting after depolarization?", ["ACh", "Calcium", "Potassium", "Sodium"], 2, "Built from practice test Q79 (answer: “Potassium”). K+ leaving the cell repolarizes it."],
+[249, "12", "When ACh binds its receptors on the motor end plate, which ion rushes into the muscle fiber?", ["Calcium", "Potassium", "Sodium"], 2, "Built from practice test Q79 (answer: “Sodium”). Na+ entry depolarizes the end plate."],
+[250, "12", "Botox causes paralysis by blocking release of which neurotransmitter at the neuromuscular junction?", ["ACh", "Potassium", "Calcium", "Sodium"], 0, "Built from practice test Q79 (answer: “ACh”). Acetylcholine crosses the synaptic cleft at the NMJ."],
+[251, "13", "The largest region of the brain, where you solve a math problem, is the…", ["Cerebrum", "Pituitary", "Cerebellum", "Brainstem"], 0, "Built from practice test Q80 (answer: “Cerebrum”). The cerebrum handles conscious thought."],
+[252, "13", "A person who has had too much to drink staggers and can't walk a straight line. Which region is impaired?", ["Brainstem", "Cerebellum", "Cerebrum", "Pituitary"], 1, "Built from practice test Q80 (answer: “Cerebellum”). The cerebellum coordinates movement and balance."],
+[253, "13", "An injury to this region can stop breathing and heartbeat, because it controls vital automatic functions.", ["Cerebellum", "Brainstem", "Cerebrum", "Pituitary"], 1, "Built from practice test Q80 (answer: “Brainstem”). The brainstem controls survival reflexes."],
+[254, "13", "A gland hangs below the hypothalamus by the infundibulum. It is the…", ["Pituitary", "Thalamus", "Pineal", "Cerebellum"], 0, "Built from practice test Q80 (answer: “Pituitary”). The pituitary is a gland, not a brain region."],
+[255, "13", "A neurosurgeon gently separates the right and left hemispheres along the deep midline groove, the…", ["Longitudinal fissure", "Transverse fissure", "Central sulcus"], 0, "Built from practice test Q81 (answer: “Longitudinal fissure”). The longitudinal fissure divides the hemispheres."],
+[256, "13", "Which deep groove separates the cerebrum from the cerebellum?", ["Transverse fissure", "Longitudinal fissure", "Central sulcus"], 0, "Built from practice test Q81 (answer: “Transverse fissure”). The transverse cerebral fissure is horizontal."],
+[257, "13", "The groove that separates the frontal lobe (precentral gyrus) from the parietal lobe (postcentral gyrus) is the…", ["Central sulcus", "Transverse fissure", "Longitudinal fissure"], 0, "Built from practice test Q81 (answer: “Central sulcus”). The central sulcus divides motor from sensory cortex."],
+[258, "13", "Almost all sensory signals except smell pass through this \"gateway\" before reaching the cortex.", ["Broca's area", "Thalamus", "Insula", "Limbic system"], 1, "Built from practice test Q82 (answer: “Thalamus”). The thalamus relays sensory input."],
+[259, "13", "Taste is perceived in the gustatory cortex, which is found in the…", ["Broca's area", "Limbic system", "Thalamus", "Insula"], 3, "Built from practice test Q82 (answer: “Insula”). The gustatory cortex sits in the insula."],
+[260, "13", "Years later, the smell of a hospital still makes a patient anxious. Emotional memories like this come from the…", ["Limbic system", "Insula", "Thalamus", "Broca's area"], 0, "Built from practice test Q82 (answer: “Limbic system”). The limbic system links emotion and memory."],
+[261, "13", "After a stroke, a patient understands speech but can't speak fluently. Which area is damaged?", ["Thalamus", "Broca's area", "Insula", "Wernicke's area"], 1, "Built from practice test Q82 (answer: “Broca's area”). Broca's area (frontal lobe) handles producing speech."],
+[262, "13", "Which structure makes up about 80% of the diencephalon?", ["Hypothalamus", "Corpus callosum", "Thalamus", "Epithalamus"], 2, "Built from practice test Q83 (answer: “Thalamus”). The thalamus is the largest part."],
+[263, "13", "A patient's body temperature, hunger and thirst are all out of balance. Which diencephalon structure is affected?", ["Hypothalamus", "Epithalamus", "Thalamus", "Corpus callosum"], 0, "Built from practice test Q83 (answer: “Hypothalamus”). The hypothalamus is the main homeostatic control center."],
+[264, "13", "The pineal gland, which secretes melatonin for sleep–wake cycles, is part of the…", ["Corpus callosum", "Thalamus", "Hypothalamus", "Epithalamus"], 3, "Built from practice test Q83 (answer: “Epithalamus”). The epithalamus forms the roof of the third ventricle."],
+[265, "13", "\"Split-brain\" surgery for severe epilepsy cuts the band that connects the two hemispheres. Which band?", ["Epithalamus", "Thalamus", "Hypothalamus", "Corpus callosum"], 3, "Built from practice test Q83 (answer: “Corpus callosum”). The corpus callosum is the largest commissure."],
+[266, "13", "A patient with brainstem damage can no longer breathe without a ventilator. Which part of the brainstem has the cardiovascular and respiratory centers?", ["Thalamus", "Corpus callosum", "Medulla oblongata", "Cerebellum"], 2, "Built from practice test Q84 (answer: “True”). The practice test answer is True: the brainstem (especially the medulla) runs most autonomic functions."],
+[267, "13", "Counting 7 cervical, 12 thoracic and 5 lumbar, how many movable vertebrae are there?", ["24", "31", "12", "45"], 0, "Built from practice test Q85 (answer: “24”). 7 + 12 + 5 = 24."],
+[268, "13", "How many pairs of spinal nerves exit the spinal cord?", ["12", "45", "31", "24"], 2, "Built from practice test Q85 (answer: “31”). 8 cervical, 12 thoracic, 5 lumbar, 5 sacral and 1 coccygeal = 31."],
+[269, "13", "About how long is the adult spinal cord, in centimeters?", ["31", "12", "45", "24"], 2, "Built from practice test Q85 (answer: “45”). The spinal cord is about 45 cm (18 in) long."],
+[270, "13", "How many pairs of thoracic spinal nerves are there?", ["31", "12", "5", "8"], 1, "Built from practice test Q85 (answer: “12”). One pair for each thoracic vertebra: 12."],
+[271, "14", "A full bladder sends signals from receptors inside the body. These internal receptors are…", ["Exteroceptors", "Interoceptors", "Proprioceptors"], 1, "Built from practice test Q86 (answer: “Interceptors”). The practice test spells it \"interceptors\"; the correct term is interoceptors."],
+[272, "14", "Receptors in your skin detect a mosquito landing on your arm. They are…", ["Interoceptors", "Proprioceptors", "Exteroceptors"], 2, "Built from practice test Q86 (answer: “Exteroceptors”). Exteroceptors sense stimuli from outside the body."],
+[273, "14", "With your eyes closed, you can still touch your nose because receptors in muscles and joints track position. They are…", ["Proprioceptors", "Interoceptors", "Exteroceptors"], 0, "Built from practice test Q86 (answer: “Proprioceptors”). Proprioceptors sense body position."],
+[274, "14", "Your fingertip's nerve endings detect a hot pan before you are aware of it. This step is…", ["Sensation", "Integration", "Perception"], 0, "Built from practice test Q87 (answer: “Sensation”). Sensation is receptors being stimulated."],
+[275, "14", "A moment later you think \"that's hot!\" This conscious awareness is…", ["Perception", "Sensation", "Integration"], 0, "Built from practice test Q87 (answer: “Perception”). Perception is the conscious interpretation."],
+[276, "14", "Your CNS processes the input from the hot pan and decides to pull your hand back. This is…", ["Integration", "Sensation", "Perception"], 0, "Built from practice test Q87 (answer: “Integration”). Integration is processing and deciding on a response."],
+[277, "14", "Which part connects the brain to the spinal cord and carries 10 of the 12 cranial nerves?", ["Spinal cord", "Cerebellum", "Cerebrum", "Brainstem"], 3, "Built from practice test Q88 (answer: “Brainstem”). Midbrain, pons and medulla."],
+[278, "14", "Planning your study schedule for finals uses higher-order thinking in the…", ["Cerebellum", "Cerebrum", "Spinal cord", "Brainstem"], 1, "Built from practice test Q88 (answer: “Cerebrum”). The cerebral cortex does the highest-order thinking."],
+[279, "14", "Which part compares your intended movement with proprioceptor input and fine-tunes it so you don't miss the ball?", ["Brainstem", "Cerebrum", "Cerebellum", "Spinal cord"], 2, "Built from practice test Q88 (answer: “Cerebellum”). The cerebellum coordinates movement."],
+[280, "14", "You yank your hand off a hot stove before your brain even registers pain. Where was the reflex processed?", ["Cerebellum", "Spinal cord", "Brainstem", "Cerebrum"], 1, "Built from practice test Q88 (answer: “Spinal cord”). Spinal reflexes are integrated in the spinal cord."],
+[281, "14", "The tough outer layer wrapping the entire sciatic nerve is the…", ["Perineurium", "Endoneurium", "Epineurium"], 2, "Built from practice test Q89 (answer: “Epineurium”). Epi = outside the whole nerve."],
+[282, "14", "Each bundle (fascicle) of axons inside a nerve is wrapped by the…", ["Epineurium", "Endoneurium", "Perineurium"], 2, "Built from practice test Q89 (answer: “Perineurium”). Peri = around the fascicles."],
+[283, "14", "Each individual axon in a nerve is surrounded by loose connective tissue called the…", ["Epineurium", "Endoneurium", "Perineurium"], 1, "Built from practice test Q89 (answer: “Endoneurium”). Endo = around each axon."],
+[284, "14", "You try to lift something far too heavy and your muscle suddenly gives way to protect the tendon. Which receptors sensed the tension?", ["Tendon organs", "Our brain", "Muscle spindles"], 0, "Built from practice test Q90 (answer: “Tendon organs”). Tendon organs sense tension (tendon = tension)."],
+[285, "14", "A doctor taps the patellar tendon, quickly stretching the quadriceps. Which receptors sense the change in length?", ["Muscle spindles", "Our brain", "Tendon organs"], 0, "Built from practice test Q90 (answer: “Muscle spindles”). Muscle spindles sense muscle length."],
+[286, "14", "You keep holding a hot casserole dish until you can set it down safely. What overrides your withdrawal reflex?", ["Muscle spindles", "Our brain", "Tendon organs"], 1, "Built from practice test Q90 (answer: “Our brain”). Reflexes can be overridden or dampened by the brain."],
+[287, "14", "A doctor taps the Achilles tendon and the foot jerks down. This is a ___ reflex.", ["Withdrawal", "Crossed extensor", "Superficial", "Stretch"], 3, "Built from practice test Q91 (answer: “Stretch”). Tapping a tendon stretches the muscle: a stretch reflex."],
+[288, "14", "You step on a tack. One leg pulls up while the other straightens to hold your weight. The straightening leg shows the ___ reflex.", ["Superficial", "Crossed extensor", "Withdrawal", "Stretch"], 1, "Built from practice test Q91 (answer: “Crossed extensor”). The crossed-extensor reflex keeps your balance."],
+[289, "14", "You touch a hot stove and pull your hand away. This is the ___ (flexor) reflex.", ["Crossed extensor", "Superficial", "Stretch", "Withdrawal"], 3, "Built from practice test Q91 (answer: “Withdrawal”). Painful stimuli trigger withdrawal."],
+[290, "14", "A doctor strokes the sole of the foot and the toes curl down. This skin-triggered reflex is…", ["Crossed extensor", "Superficial", "Withdrawal", "Stretch"], 1, "Built from practice test Q91 (answer: “Superficial”). The plantar reflex is a superficial reflex."],
+[291, "14", "In a reflex arc, which part first detects the stimulus?", ["Effector", "Sensory neuron", "Integration center", "Receptor"], 3, "Built from practice test Q92 (answer: “Receptor”). The receptor is the site of stimulus action."],
+[292, "14", "Which part of the reflex arc carries the afferent signal into the spinal cord?", ["Sensory neuron", "Receptor", "Motor neuron", "Effector"], 0, "Built from practice test Q92 (answer: “Sensory neuron”). Sensory neurons carry impulses to the CNS."],
+[293, "14", "You pull your hand from a hot pan before you feel pain, because a reflex arc does NOT need a…", ["Receptor", "Integration center", "Sensory neuron", "Perception center"], 3, "Built from practice test Q92 (answer: “Perception center”). Reflexes don't wait for conscious perception."],
+[294, "14", "The synapses in the spinal cord gray matter where the reflex is processed are the…", ["Sensory neuron", "Effector", "Receptor", "Integration center"], 3, "Built from practice test Q92 (answer: “Integration center”). The integration center can be mono- or polysynaptic."],
+[295, "14", "Receptor, sensory neuron, integration center, motor neuron, effector: how many components does a reflex arc have?", ["16", "12", "5", "8"], 2, "Built from practice test Q93 (answer: “5”). Five components."],
+[296, "14", "How many pairs of cervical spinal nerves are there (even though there are only 7 cervical vertebrae)?", ["5", "8", "12", "16"], 1, "Built from practice test Q93 (answer: “8”). C1–C8."],
+[297, "14", "A neurologist tests every cranial nerve, from smell to tongue movement. How many pairs is that?", ["5", "8", "16", "12"], 3, "Built from practice test Q93 (answer: “12”). There are 12 pairs of cranial nerves."],
+[298, "14", "An adult with a full set of 32 teeth has how many in the upper jaw?", ["16", "5", "12", "8"], 0, "Built from practice test Q93 (answer: “16”). 32 ÷ 2 = 16."],
+[299, "14", "A patient's eyelid droops and the eye is turned down and out. Which cranial nerve is damaged?", ["II", "V", "I", "III"], 3, "Built from practice test Q94 (answer: “III”). Oculomotor (III) moves most eye muscles and lifts the eyelid."],
+[300, "14", "A patient loses vision in one eye after an injury to the nerve behind it. Which cranial nerve?", ["I", "III", "V", "II"], 3, "Built from practice test Q94 (answer: “II”). Optic (II) carries vision."],
+[301, "14", "After a head injury, a patient can't smell coffee. Which cranial nerve is damaged?", ["I", "V", "II", "III"], 0, "Built from practice test Q94 (answer: “I”). Olfactory (I) carries smell."],
+[302, "14", "A patient has numbness over the face and weak chewing. Which cranial nerve is affected?", ["I", "II", "III", "V"], 3, "Built from practice test Q94 (answer: “V”). Trigeminal (V) handles facial sensation and chewing."],
+[303, "15", "After a big Thanksgiving dinner you relax on the couch while you digest. Which division is in charge?", ["Sympathetic division", "Parasympathetic division"], 1, "Built from practice test Q95 (answer: “Parasympathetic division”). Rest and digest."],
+[304, "15", "A dog chases you; your heart pounds and your pupils dilate. Which division is in charge?", ["Sympathetic division", "Parasympathetic division"], 0, "Built from practice test Q95 (answer: “Sympathetic division”). Fight or flight."],
+[305, "15", "Which division has long preganglionic fibers and short postganglionic fibers?", ["Sympathetic", "Parasympathetic"], 1, "Built from practice test Q96 (answer: “Parasympathetic”). Its ganglia sit in or near the target organ."],
+[306, "15", "Which division's ganglia form a chain right beside the spinal cord, giving it short preganglionic fibers?", ["Sympathetic", "Parasympathetic"], 0, "Built from practice test Q96 (answer: “Sympathetic”). Sympathetic chain ganglia sit close to the cord."],
+[307, "15", "The vagus nerve synapses in terminal ganglia inside the wall of the heart. Which division is this?", ["Parasympathetic", "Sympathetic"], 0, "Built from practice test Q97 (answer: “Parasympathetic”). Parasympathetic terminal ganglia are in the effector organs."],
+[308, "15", "Sweat glands, arrector pili and most blood vessels receive fibers from only one division. Which one?", ["Parasympathetic", "Sympathetic"], 1, "Built from practice test Q97 (answer: “Sympathetic”). These organs have sympathetic innervation only."],
+[309, "15", "Preganglionic neurons in the lateral horns of segments T1–L2 belong to which outflow?", ["Craniosacral", "Thoracolumbar"], 1, "Built from practice test Q98 (answer: “Thoracolumbar”). Sympathetic outflow is thoracolumbar."],
+[310, "15", "The vagus nerve and spinal segments S2–S4 make up which outflow?", ["Thoracolumbar", "Craniosacral"], 1, "Built from practice test Q98 (answer: “Craniosacral”). Parasympathetic outflow is craniosacral."],
+[311, "15", "A fibrous strand of pia mater runs from the end of the cord down to anchor it to the coccyx. It is the…", ["Conus medullaris", "Cauda equina", "Filum terminale"], 2, "Built from practice test Q99 (answer: “Filum terminale”). The filum terminale anchors the cord."],
+[312, "15", "A spinal tap is done below L2 because the cord ends there in a cone shape called the…", ["Filum terminale", "Conus medullaris", "Cauda equina"], 1, "Built from practice test Q99 (answer: “Conus medullaris”). The cord ends as the conus medullaris at L1–L2."],
+[313, "15", "A herniated disc in the low back compresses the bundle of nerve roots that looks like a horse's tail, causing bladder problems. This bundle is the…", ["Cauda equina", "Conus medullaris", "Filum terminale"], 0, "Built from practice test Q99 (answer: “Cauda equina”). Cauda equina = horse's tail."]
+];
+const L="abcde",KEY="ap1drill-v1",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chs=Object.keys(CH).sort((a,b)=>parseInt(a)-parseInt(b));let sel=new Set(chs),S=null;
+const save=()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const byNum=n=>Q[n-1];
+const show=v=>{for(const s of["home","quiz","done","ainotes"])$(s).hidden=s!==v;$("foot").hidden=v!=="quiz";window.scrollTo(0,0)};
+
+function renderChips(){
+  $("chips").innerHTML=chs.map(c=>{const n=Q.filter(q=>q[1]===c).length;
+    return `<button class="chip" data-c="${c}" aria-pressed="${sel.has(c)}">Ch ${c.replace(/\+/g,", ")} · ${CH[c]}<small>${n}</small></button>`}).join("");
+  $("allBtn").textContent=sel.size===chs.length?"Clear all":"Select all";
+  $("startBtn").disabled=!sel.size;$("startBtn").style.opacity=sel.size?1:.5;
+}
+function home(){
+  S=load();renderChips();
+  if(S&&S.i<S.order.length){$("resumeBox").hidden=false;$("resumeTxt").textContent=`Question ${S.i+1} of ${S.order.length} · ${S.right} correct so far`}
+  else $("resumeBox").hidden=true;
+  show("home");
+}
+function start(nums){
+  if($("shuf").checked||nums.retry)for(let i=nums.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]]}
+  if($("limit").checked&&!nums.retry)nums=nums.slice(0,20);
+  S={order:[...nums],i:0,right:0,picks:{}};save();renderQ();show("quiz");
+}
+function renderQ(){
+  const n=S.order[S.i],q=byNum(n),pick=S.picks[n];
+  $("pos").textContent=`${S.i+1} / ${S.order.length}`;
+  $("score").textContent=`${S.right} correct`;
+  $("prog").style.width=(S.i/S.order.length*100)+"%";
+  $("qn").textContent=`Question ${n} · Ch ${q[1].replace(/\+/g,", ")}`;
+  $("qt").textContent=q[2];
+  $("opts").innerHTML=q[3].map((o,k)=>{let c="";
+    if(pick!==undefined){if(k===q[4]||q[4]<0&&k===pick)c="ok";else if(k===pick)c="bad"}
+    return `<button class="ans ${c}" data-k="${k}" ${pick!==undefined?"disabled":""}><b>${L[k]}</b><span>${esc(o)}</span></button>`}).join("");
+  if(pick!==undefined){
+    const ok=q[4]<0||pick===q[4];
+    $("fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><strong>${ok?"Correct":"Not quite. Answer: "+L[q[4]]+". "+esc(q[3][q[4]])}</strong>${esc(q[5])}</div>`;
+  }else $("fb").innerHTML="";
+  $("nextBtn").disabled=pick===undefined;
+  $("nextBtn").textContent=S.i===S.order.length-1?"See results":"Next";
+}
+function answer(k){
+  const n=S.order[S.i],q=byNum(n);if(S.picks[n]!==undefined)return;
+  S.picks[n]=k;if(q[4]<0||k===q[4])S.right++;save();renderQ();
+  $("fb").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+function finish(){
+  const tot=S.order.length,miss=S.order.filter(n=>{const q=byNum(n);return q[4]>=0&&S.picks[n]!==q[4]});
+  $("pct").textContent=Math.round(S.right/tot*100)+"%";
+  $("raw").textContent=`${S.right} of ${tot} correct`;
+  $("retryBtn").hidden=!miss.length;$("missH").hidden=!miss.length;
+  $("missList").innerHTML=miss.map(n=>{const q=byNum(n),p=S.picks[n];
+    return `<div class="miss"><p><strong>${n}. ${esc(q[2])}</strong></p><p class="y">You: ${p===undefined?"skipped":L[p]+". "+esc(q[3][p])}</p><p class="c">Answer: ${L[q[4]]}. ${esc(q[3][q[4]])}</p><p class="note">${esc(q[5])}</p></div>`}).join("");
+  S.missed=miss;S.i=tot;save();show("done");
+}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);renderChips()});
+$("allBtn").addEventListener("click",()=>{sel=sel.size===chs.length?new Set():new Set(chs);renderChips()});
+$("startBtn").addEventListener("click",()=>{if(sel.size)start(Q.filter(q=>sel.has(q[1])).map(q=>q[0]))});
+$("resumeBtn").addEventListener("click",()=>{renderQ();show("quiz")});
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".ans");if(b&&!b.disabled)answer(+b.dataset.k)});
+$("nextBtn").addEventListener("click",()=>{if(S.i>=S.order.length-1)finish();else{S.i++;save();renderQ();window.scrollTo(0,0)}});
+$("quitBtn").addEventListener("click",home);
+$("aiBtn").addEventListener("click",()=>show("ainotes"));
+$("aiBack").addEventListener("click",home);
+$("homeBtn").addEventListener("click",()=>{S=null;save();home()});
+$("retryBtn").addEventListener("click",()=>{const m=[...(S.missed||[])];m.retry=true;start(m)});
+document.addEventListener("keydown",e=>{if($("quiz").hidden)return;const k="abcde1234".indexOf(e.key.toLowerCase())%5;
+  if(k>=0&&e.key.length===1&&k<byNum(S.order[S.i])[3].length)answer(k);else if(e.key==="Enter"&&!$("nextBtn").disabled)$("nextBtn").click()});
+home();
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A&amp;P I Study</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#b0123a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A&amp;P Study">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15131a);--card:light-dark(#f6f4f7,#211e27);--ink:light-dark(#1d1a22,#f1eef4);--mute:light-dark(#5f5967,#aaa3b3);
+--line:light-dark(#dcd6e0,#3a3542);--acc:light-dark(#b0123a,#ff5a7d);--accInk:light-dark(#fff,#1d0710);--ok:light-dark(#0b7a4b,#4fd69a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(5vw,16px) calc(32px + env(safe-area-inset-bottom))}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(32px,8vw,46px);line-height:1.05;margin:8px 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px}
+a.tool{display:flex;gap:16px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 12px;min-height:88px}
+a.tool:active{transform:scale(.99)}
+a.tool:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.n{flex:none;width:52px;height:52px;border-radius:14px;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:800 18px Archivo,sans-serif}
+.t{font:800 20px/1.15 Archivo,sans-serif;margin:0 0 3px}
+.d{color:var(--mute);font-size:15px;margin:0}
+.status{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute);margin:22px 0 0;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--line)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.status.ready .dot{background:var(--ok)}.status.ready{color:var(--ink)}
+.install{margin-top:14px;background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
+.install h2{font:800 17px Archivo,sans-serif;margin:0 0 6px}
+.install p{margin:4px 0}
+button.btn{min-height:48px;width:100%;border:0;border-radius:12px;background:var(--acc);color:var(--accInk);font:700 17px "Atkinson Hyperlegible",sans-serif;cursor:pointer;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>A&amp;P I study tools</h1>
+  <p class="sub">Everything for the BIOL2113 final, saved on this phone so it works in airplane mode.</p>
+  <a class="tool" href="practice-final.html"><span class="n">100</span><span><p class="t">Practice final</p><p class="d">The 100 questions from the 11-30 practice exam.</p></span></a>
+  <a class="tool" href="answer-drill.html"><span class="n">313</span><span><p class="t">Answer drill</p><p class="d">A practical question for every answer choice on the practice exam.</p></span></a>
+  <a class="tool" href="notes-quiz.html"><span class="n">435</span><span><p class="t">Notes quiz</p><p class="d">Questions written from the class notes, chapters 10–15.</p></span></a>
+  <a class="tool" href="notes/"><span class="n">Aa</span><span><p class="t">Class notes</p><p class="d">All six sets of notes with highlights, diagrams and search.</p></span></a>
+  <div class="status" id="status" role="status"><span class="dot"></span><span id="stxt">Checking offline storage…</span></div>
+  <div class="install" id="inst" hidden>
+    <h2>Add to your home screen</h2>
+    <div id="instBody"></div>
+  </div>
+</main>
+<script>
+{
+const st=document.getElementById("status"),tx=document.getElementById("stxt");
+const set=(ok,msg)=>{st.classList.toggle("ready",ok);tx.textContent=msg};
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(!("serviceWorker"in navigator)){set(false,"This browser can't save the app for offline use. Open it in Safari (iPhone) or Chrome (Android).")}
+else{
+  navigator.serviceWorker.register("sw.js").catch(()=>set(false,"Couldn't set up offline storage. Reload this page while online."));
+  navigator.serviceWorker.ready.then(reg=>{
+    const ask=()=>reg.active&&reg.active.postMessage("version");
+    navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.version)set(true,"Saved for offline use. Airplane mode is fine.")});
+    ask();
+  });
+  if(!navigator.onLine)set(true,"Offline: running from the copy saved on this phone.");
+}
+const inst=document.getElementById("inst"),ib=document.getElementById("instBody");
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(standalone)return;
+  ib.innerHTML='<p>Install it like an app. It opens full screen and works offline.</p><button class="btn" id="ib">Install app</button>';inst.hidden=false;
+  document.getElementById("ib").onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;inst.hidden=true}});
+if(!standalone&&ios){ib.innerHTML='<p>In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</p><p>Open it once from the new icon while you still have internet, so everything is saved.</p>';inst.hidden=false}
+}
+</script>
+</body>
+</html>

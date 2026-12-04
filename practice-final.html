@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A&amp;P I Practice Final</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#b0123a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A&amp;P Study">
+<style>
+/* VOICE: calm, clinical study tool; quick to tap through on a phone.
+   IDEA: a lab practical card: one numbered question at a time, marked like a graded sheet.
+   PICTURE: the question card itself, with large answer buttons that mark right or wrong.
+   COLOUR and TYPE: white ground, deep ink, anatomical crimson accent; Archivo titles, Atkinson Hyperlegible body.
+   LAYOUT: single column up to 680px; header with progress; sticky Next bar at the bottom on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15131a);--card:light-dark(#f6f4f7,#211e27);--ink:light-dark(#1d1a22,#f1eef4);--mute:light-dark(#5f5967,#aaa3b3);
+--line:light-dark(#dcd6e0,#3a3542);--acc:light-dark(#b0123a,#ff5a7d);--accInk:light-dark(#fff,#1d0710);
+--ok:light-dark(#0b7a4b,#4fd69a);--okBg:light-dark(#e3f6ec,#123526);--bad:light-dark(#b3261e,#ff8a80);--badBg:light-dark(#fde7e5,#3b1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:680px;margin:0 auto;padding:16px max(4vw,16px) 120px}
+h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,7vw,44px)}h2{font-size:22px}
+.sub{color:var(--mute);margin:8px 0 20px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:48px;padding:12px 20px;border-radius:12px;font-weight:700;background:var(--acc);color:var(--accInk);width:100%}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px;text-align:left}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.chip small{opacity:.75;margin-left:4px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;margin:6px 0;font-size:16px}
+.opt input{width:22px;height:22px;accent-color:var(--acc)}
+.panel{background:var(--card);border-radius:16px;padding:16px 18px;margin:14px 0}
+.lbl{font-weight:700;font-size:15px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.qn{font-family:Archivo,sans-serif;font-weight:800;color:var(--acc);font-size:15px}
+.q{font-size:clamp(20px,5vw,24px);font-weight:700;line-height:1.3;margin:6px 0 16px}
+.ans{display:flex;width:100%;align-items:flex-start;gap:12px;text-align:left;min-height:56px;padding:14px 16px;margin:0 0 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:17px;transition:transform .12s}
+.ans:active{transform:scale(.985)}
+.ans b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:var(--bg);border:1.5px solid var(--line)}
+.ans.ok{border-color:var(--ok);background:var(--okBg)}.ans.ok b{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.ans.bad{border-color:var(--bad);background:var(--badBg)}.ans.bad b{background:var(--bad);color:var(--bg);border-color:var(--bad)}
+.ans[disabled]{cursor:default}.ans[disabled]:not(.ok):not(.bad){opacity:.6}
+.fb{border-radius:14px;padding:14px 16px;margin:6px 0 0;font-size:16px}
+.fb.ok{background:var(--okBg)}.fb.bad{background:var(--badBg)}
+.fb strong{display:block;margin-bottom:4px}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.foot .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.foot .btn{flex:1}.foot .alt{flex:0 0 auto;width:auto}
+.big{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(56px,16vw,88px);line-height:1;color:var(--acc)}
+.miss{border-top:1px solid var(--line);padding:12px 0}
+.miss p{margin:2px 0}.miss .y{color:var(--bad)}.miss .c{color:var(--ok);font-weight:700}
+.link{color:var(--acc);font-weight:700;text-decoration:underline;padding:8px 0;min-height:44px}
+[hidden]{display:none!important}
+.ai{padding-left:20px}.ai li{margin:0 0 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="home">
+    <a href="./" class="applink" style="display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:700;text-decoration:none">← All study tools</a>
+    <h1>A&amp;P I practice final</h1>
+    <p class="sub">BIOL2113 · 100 questions from the 11-30 practice exam. Tap an answer to see if you're right.</p>
+    <div class="panel" id="resumeBox" hidden>
+      <div class="lbl">Quiz in progress</div>
+      <p id="resumeTxt" style="margin:4px 0 12px"></p>
+      <button class="btn" id="resumeBtn">Resume</button>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <h2 style="flex:1 1 auto">Chapters</h2>
+      <button class="link" id="allBtn" style="flex:0 0 auto">Select all</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="panel">
+      <label class="opt"><input type="checkbox" id="shuf" checked> Shuffle question order</label>
+      <label class="opt"><input type="checkbox" id="limit"> Only 20 questions</label>
+    </div>
+    <button class="btn" id="startBtn">Start quiz</button>
+    <p style="text-align:center;margin:16px 0 0"><button class="link" id="aiBtn">Notes from AI</button></p>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="top"><span id="pos"></span><span id="score"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="qn" id="qn"></div>
+    <div class="q" id="qt"></div>
+    <div id="opts"></div>
+    <div id="fb"></div>
+  </section>
+
+  <section id="ainotes" hidden>
+    <h1>Notes from AI</h1>
+    <p class="sub" id="aiIntro"></p>
+    <div id="aiList"></div>
+    <button class="btn alt" id="aiBack">Back</button>
+  </section>
+
+  <section id="done" hidden>
+    <div class="lbl">Your score</div>
+    <div class="big" id="pct"></div>
+    <p id="raw" class="sub"></p>
+    <div class="row" style="margin-bottom:20px">
+      <button class="btn" id="retryBtn">Retry missed</button>
+      <button class="btn alt" id="homeBtn">New quiz</button>
+    </div>
+    <h2 id="missH">Missed questions</h2>
+    <div id="missList"></div>
+  </section>
+</main>
+
+<div class="foot" id="foot" hidden><div class="in">
+  <button class="btn alt" id="quitBtn">Quit</button>
+  <button class="btn" id="nextBtn" disabled>Next</button>
+</div></div>
+
+<script>
+{
+// [num, chapter, question, options, correctIndex, sheetMarkIndex, explanation]
+const CH={"1":"Intro","2":"Chemistry","3":"Cells","4+5":"Tissues & skin","6":"Bone","7+8+9":"Skeleton & joints","10+11":"Muscle","12":"Nervous tissue","13":"Brain","14":"Spinal cord & reflexes","15":"Autonomic"};
+const Q=[
+[1,"1","Physiology is the study of",["Function of the human body","Structure of the human body","Relationship between structures of the human body","Gross human movements"],0,0,"Physiology = function; anatomy = structure."],
+[2,"1","How many systems do we have in the entire human body",["5","12","9","18"],1,1,"Of the choices given, 12 matches the course count of organ systems."],
+[3,"1","What is the most important element needed to survive",["Oxygen","Hydrogen","Helium","Nitrogen"],0,0,"Cells need oxygen for aerobic ATP production."],
+[4,"1","Homeostasis is",["The ability for the body to continue to adapt and change its internal environment randomly","Maintenance of stable internal environment with the use of negative feedback mechanisms","Maintenance of stable internal environment with the use of positive feedback mechanisms"],1,1,"Negative feedback reverses a change to keep conditions stable."],
+[5,"1","Childbirth is an example of",["Positive feedback","Negative feedback"],0,0,"Contractions push the baby, which triggers more oxytocin and stronger contractions."],
+[6,"1","Which of the following is not an anatomical plane",["Frontal","Coronal","Sagittal","Transverse","All are examples of planes"],4,0,"Frontal and coronal are two names for the same plane, so every option is a real plane."],
+[7,"1","What quadrant is the liver in",["Upper left","Upper right","Lower left","Lower right"],1,1,"The liver sits mostly in the right upper quadrant."],
+[8,"1","This system is the study of blood flow",["Cardiovascular","Lymphatic","Respiratory","Digestive"],0,0,"Heart + blood vessels."],
+[9,"2","There are three states of matter, which one has a definite volume but no definite shape",["Solid","Liquid","Gas","Vapor"],1,1,"Liquids keep their volume but take the shape of their container."],
+[10,"2","Comparing two elements when there is the same number of protons and a different number of neutrons this is",["Charged particle","Different particle","Isotope"],2,2,"Same element (protons), different mass (neutrons)."],
+[11,"2","Johnny throws a snow cone off the side of a roof. Before he tosses it that snow cone has",["Potential energy","Chemical energy","Kinetic energy"],0,0,"Stored energy of position; it becomes kinetic once it moves."],
+[12,"2","All valence shells have how many electrons in them excluding the inner most shell",["2","3","8","10"],2,2,"Octet rule: outer shells are full at 8 (the first shell holds 2)."],
+[13,"2","Salts form which type of bond",["Ionic","Covalent"],0,0,"e.g., Na⁺ gives an electron to Cl⁻ to form NaCl."],
+[14,"2","Surface tension is created on water because of",["Hydrogen bonding","Ionic bonding","Covalent bonding","non-polar covalent bonding"],0,0,"Hydrogen bonds hold neighboring water molecules together."],
+[15,"2","AB → A + B is an example of what type of reaction",["Synthesis","Decomposition","Exchange"],1,1,"One molecule breaks into smaller parts."],
+[16,"2","These structures can help lower activation energy and/or speed up a reaction",["Substrate","Enzyme","Products","Reactants"],1,1,"Enzymes are biological catalysts."],
+[17,"2","A substance that releases H+ into a solution",["Acid","Base","Buffer"],0,0,"Acids donate H⁺; bases accept H⁺ or release OH⁻."],
+[18,"2","On the pH scale, 13 is considered what compared to 7",["Basic","Neutral","Acidic"],0,2,"Above 7 is basic (alkaline); below 7 is acidic."],
+[19,"2","Proteins form bonds called",["Peptide bonds","Covalent bonds","Ionic bonds"],0,0,"Peptide bonds link amino acids."],
+[20,"2","Adenosine triphosphate contains",["Pentose sugar","Phosphate groups","Purine base","All of the above"],3,1,"ATP = adenine (a purine) + ribose (a pentose sugar) + 3 phosphate groups."],
+[21,"3","Cell membranes are made up of",["A phospholipid bilayer","Hydrophobic containing membrane","Hydrophilic containing membrane","All of the above"],3,3,"A phospholipid bilayer with hydrophilic heads and hydrophobic tails."],
+[22,"3","The act of small molecules passing through a membrane",["Active diffusion","Simple diffusion","Carrier mediated diffusion","Channel protein diffusion"],1,1,"Small nonpolar molecules slip straight through the bilayer."],
+[23,"3","This type of transport requires ATP",["Active transport","Carrier mediated transport","Channel protein transport"],0,0,"Active transport moves substances against their gradient using ATP."],
+[24,"3","When a cell needs materials it uses this type of transport",["Endocytosis","Exocytosis"],0,0,"Endo = bringing in; exo = sending out."],
+[25,"3","The garbage man of the cell",["Lysosome","Mitochondria","Golgi apparatus","Endoplasmic reticulum"],0,0,"Lysosomes digest waste with enzymes."],
+[26,"3","This attachment to the cell helps with locomotion",["Flagella","Cilia","Microvilli","Plasma membrane"],0,0,"A flagellum moves the whole cell (e.g., sperm)."],
+[27,"3","When a cell is in interphase the DNA is in this form",["Chromatin","Chromosomes"],0,0,"Loose chromatin condenses into chromosomes during mitosis."],
+[28,"3","Spliceosomes are responsible for removing",["Introns","Exons"],0,0,"Introns are cut out; exons are expressed."],
+[29,"3","This is the process of combining different amino acid sub-units",["Translation","Transcription","Transduction"],0,2,"Translation at the ribosome joins amino acids into a protein. Transcription makes mRNA."],
+[30,"3","This is the phase of mitosis where chromosomes line up at the center of the cell",["Prophase","Metaphase","Anaphase","Telophase"],1,1,"Metaphase = middle."],
+[31,"4+5","How many different types of tissues do we have in our body",["2","4","5","6"],1,1,"Epithelial, connective, muscle, nervous."],
+[32,"4+5","When naming epithelia we should be focusing on the",["Apical surface","Basal surface"],0,1,"Epithelia are named by the cell shape at the apical (top) layer."],
+[33,"4+5","Epithelium that has cuboidal layers on the basal surface but columns on the apical surface is most likely what classification",["Pseudostratified columnar epithelium","Stratified columnar epithelium","stratified cuboidal epithelium"],1,2,"Multiple layers, named by the apical shape (columnar) → stratified columnar."],
+[34,"4+5","Cells have different type of junctions based on",["Location","Structures","Functions","All of the above"],3,3,"Tight, gap and desmosome junctions differ in location, structure and function."],
+[35,"4+5","This type of glandular secretions is when the cell pinches off a portion of its structure",["Merocrine","Apocrine","Holocrine"],1,0,"Apocrine pinches off the apical part; merocrine uses exocytosis; holocrine ruptures the whole cell."],
+[36,"4+5","These types of glands secrete directly onto a hair follicle",["Eccrine","Apocrine","Sebaceous"],2,2,"Sebaceous glands release sebum into hair follicles."],
+[37,"4+5","This type of connective tissue is found all over the body and in the subcutaneous tissue",["Reticular","Adipose","Dense irregular"],1,1,"Adipose (fat) fills the hypodermis."],
+[38,"4+5","We have how many layers of the epidermis on our hands and feet",["3","4","5"],2,2,"Thick skin adds the stratum lucidum: 5 layers."],
+[39,"4+5","Surgeons use these lines to make incisions off of based on healing patterns",["Friction ridges","Cleavage lines","Melanin lines"],1,1,"Cutting parallel to cleavage (Langer) lines heals with less scarring."],
+[40,"4+5","The most common type of skin cancer",["Basal cell","Squamous cell","Melanoma"],0,0,"Basal cell carcinoma is the most common; melanoma is the most deadly."],
+[41,"4+5","First degree burns",["Damage to all three layers of the integument","Damage to two layers of the integument","Damage on the top layer of the integument"],2,2,"1st = epidermis only; 2nd = into dermis; 3rd = full thickness."],
+[42,"6","The medullary cavity is important because it stores",["Yellow bone marrow","Calcium","Magnesium"],0,1,"The medullary cavity of adult long bones holds yellow (fatty) marrow. Calcium is stored in the bone matrix."],
+[43,"6","Compact bone is found in the",["Entire long bone","Only the diaphysis","Only the epiphysis","Only the metaphysis"],0,0,"Compact bone forms the outer layer of the entire bone."],
+[44,"6","The growth plate is also called the",["Physis","Epiphysis","Metaphysis","Diaphysis"],0,1,"Growth plate = physis (epiphyseal plate). The epiphysis is the end of the bone."],
+[45,"6","This is the functional unit of a bone",["Osteon","Central canal","Perforating canal","Lacuna"],0,0,"The osteon (Haversian system)."],
+[46,"6","The osteocyte is the structure that is housed in",["Lacuna","Canaliculi","Perforating canal","Lamellae"],0,0,"Each osteocyte sits in a lacuna; canaliculi connect them."],
+[47,"6","Endochondral ossification",["New bone developing from undifferentiated connective tissue","New bone development from hyaline cartilage","New bone developing from physis"],1,1,"A hyaline cartilage model is replaced by bone. Option a is intramembranous ossification."],
+[48,"6","New bone growth that increases in diameter",["Appositional growth","Longitudinal growth"],0,0,"Appositional = width; longitudinal (interstitial) = length."],
+[49,"6","This type of fracture is when the entire bone shatters",["Greenstick","Comminuted","Open","Closed"],1,0,"Comminuted = broken into many fragments. Greenstick is an incomplete bend-break in kids."],
+[50,"6","Which hormone is responsible for increasing bone length",["Sex hormones","Parathyroid hormone","Calcitonin","Growth hormone"],3,3,"GH stimulates the growth plates. PTH and calcitonin regulate blood calcium."],
+[51,"7+8+9","The most proximal portion of the upper extremity",["Sternoclavicular joint","Acromioclavicular joint","Glenohumeral joint","Costochondral joint"],0,1,"The SC joint is the only bony link between the arm and the axial skeleton."],
+[52,"7+8+9","This is the only bone that does not articulate with another bone",["Hyoid","Patella","Sesamoid of great toe"],0,0,"The hyoid is held by muscles and ligaments only."],
+[53,"7+8+9","You need 10 degrees of lateral curvature to diagnose this",["Kyphosis","Scoliosis","Lordosis"],1,1,"Scoliosis = lateral curve ≥10°."],
+[54,"7+8+9","The joints that join the teeth to the mandible",["Gomphosis","Diarthrosis","Amphiarthrosis"],0,0,"Peg-in-socket fibrous joint."],
+[55,"7+8+9","The greater the amount of movement a joint has the greater the",["Instability","Stability","Ligamentous attachments"],0,0,"Mobility is traded for stability (e.g., the shoulder)."],
+[56,"7+8+9","Which joint allows the ankle to have dorsiflexion, plantar flexion, eversion, inversion",["Talofibular","Talocrural","Talonavicular"],1,1,"Talocrural = the ankle joint (tibia/fibula + talus)."],
+[57,"7+8+9","The tarsal bones are considered which type",["Long","Irregular","Short","Flat"],2,1,"Carpals and tarsals are classic short bones. Vertebrae are irregular."],
+[58,"7+8+9","The prime mover in kicking a soccer ball",["Gastrocnemius","Quadriceps","Hamstring group"],1,1,"The quadriceps extend the knee to kick."],
+[59,"7+8+9","A joint that is able to accomplish circumduction is which type",["Hinge","Axial","Ball and socket","Gliding"],2,2,"Multiaxial joints like the shoulder and hip."],
+[60,"7+8+9","How many bones are in the entire skeletal system",["150","180","206","245"],2,2,"206 in the adult."],
+[61,"10+11","This type of muscle has striations and is involuntary",["Skeletal","Cardiac","Smooth"],1,1,"Skeletal: striated, voluntary. Smooth: not striated, involuntary."],
+[62,"10+11","This is the covering around a muscle fascicle",["Epimysium","Perimysium","Endomysium"],1,0,"Epi = whole muscle, peri = fascicle, endo = single fiber."],
+[63,"10+11","The triad is made up of",["T tubule","Terminal cisternae of the sarcoplasmic reticulum","All of the above","None of the above"],2,3,"Triad = one T tubule + two terminal cisternae."],
+[64,"10+11","This type of muscle contraction is when the muscle does not lengthen or shorten",["Concentric","Eccentric","Isometric"],2,2,"Iso-metric = same length."],
+[65,"10+11","This type of muscle fiber has a large number of mitochondria, extensive blood supply and resists fatigue",["Slow oxidative","Fast oxidative","Fast glycolytic"],0,0,"Slow oxidative (red) fibers are built for endurance."],
+[66,"10+11","When a muscle loses its diameter",["Atrophy","Hypertrophy"],0,0,"Atrophy = shrinking; hypertrophy = enlarging."],
+[67,"10+11","The sarcomere is the portion of the muscle where all contraction occurs",["True","False"],0,0,"The sarcomere is the functional contractile unit."],
+[68,"10+11","Which element is crucial and needed to start a muscle contraction",["Calcium","Potassium","Sodium"],0,0,"Ca²⁺ binds troponin, exposing binding sites on actin."],
+[69,"10+11","Thin filaments are",["Actin","Myosin"],0,1,"Actin = thin; myosin = thick."],
+[70,"10+11","Contraction is the only thing that a muscle can do",["True","False"],0,0,"Muscles can only pull (contract); they lengthen passively."],
+[71,"12","A cluster of nerve cells in the peripheral nervous system is called",["Neuroma","Ganglia","Chiasm"],1,1,"Ganglia in the PNS; nuclei in the CNS."],
+[72,"12","Which of the following is not a structure on a neuron",["Soma","Dendrite","Axon hillock","Glial"],3,3,"Glial cells are separate support cells."],
+[73,"12","This portion of the neuron receives signals",["Soma","Dendrite","Axon"],1,1,"Dendrites receive; axons send."],
+[74,"12","This cell is responsible for supporting CNS neurons",["Schwann cell","Astrocyte","Oligodendrocyte","Microglia"],1,2,"Astrocytes support neurons and form the blood–brain barrier. Oligodendrocytes myelinate CNS axons."],
+[75,"12","What is the threshold voltage needed for an action potential to propagate",["-70","-55","+30","-90"],1,1,"Resting ≈ -70 mV; threshold ≈ -55 mV; peak ≈ +30 mV."],
+[76,"12","This type of action potential never reaches back to resting",["Summation","Graded","Tympanic"],0,0,"In summation, new stimuli arrive before the membrane returns to rest."],
+[77,"12","Gaps in the myelination",["Nodes of Ranvier","Gap junctions","Space junctions"],0,1,"Nodes of Ranvier allow saltatory conduction."],
+[78,"12","This is the time frame where there is no possibility of another action potential being possible",["Depolarization period","Repolarization","Refractory period","Hyperpolarization period"],2,3,"The (absolute) refractory period."],
+[79,"12","Which molecule will rush into the synaptic cleft of the neuromuscular junction for an action potential to propagate",["Calcium","Potassium","Sodium","ACh"],3,2,"Per the 10-27 notes: the AP reaches the end bulb, Ca2+ rushes into the end bulb and causes exocytosis of ACh, ACh crosses the cleft and binds ACh receptors, then Na+ rushes into the muscle cell. So ACh is what enters the cleft."],
+[80,"13","Which of the following is not one of the 4 main regions of the adult brain",["Cerebrum","Cerebellum","Brainstem","Pituitary"],3,3,"The 4 regions are cerebrum, diencephalon, cerebellum and brainstem."],
+[81,"13","This separates the brain into two sagittal halves",["Longitudinal fissure","Transverse fissure","Central sulcus"],0,0,"Separates the left and right hemispheres."],
+[82,"13","This part of the brain is responsible for learned emotions in response to various activities",["Thalamus","Insula","Limbic system","Broca's area"],2,0,"The limbic system is the emotional brain. The thalamus relays sensory input."],
+[83,"13","The diencephalon contains all of the following except",["Thalamus","Hypothalamus","Epithalamus","Corpus callosum"],3,3,"The corpus callosum connects the cerebral hemispheres."],
+[84,"13","The brain stem is responsible for the majority of our autonomic functions",["True","False"],0,0,"The medulla holds autonomic centers for heart rate, breathing, swallowing, coughing and vomiting. But the 11-15 and 11-17 notes call the hypothalamus the main visceral control center and the main integrative center of ANS activity, so the notes lean toward False here. Ask your instructor which answer they want."],
+[85,"13","How many Spinal nerves do we have",["24","31","45","12"],1,0,"31 pairs: 8 cervical, 12 thoracic, 5 lumbar, 5 sacral, 1 coccygeal."],
+[86,"14","This type of receptor is responsible for monitoring internal stimuli within joints",["Interceptors","Exteroceptors","Proprioceptors"],2,0,"Proprioceptors sense joint position and muscle stretch."],
+[87,"14","This is the conscious interpretation to stimuli",["Sensation","Perception","Integration"],1,1,"Sensation = detection; perception = conscious awareness."],
+[88,"14","The highest order thinking in our nervous system occurs in the",["Brainstem","Cerebrum","Cerebellum","Spinal cord"],1,1,"The cerebral cortex."],
+[89,"14","This is the wrapping around the entire nerve bundle",["Epineurium","Perineurium","Endoneurium"],0,0,"Epi = whole nerve, peri = fascicle, endo = single axon."],
+[90,"14","The amount of tension we have within a muscle comes from",["Tendon organs","Muscle spindles","Our brain"],0,2,"Tendon organs tell the nervous system how much tension is in a muscle (tendon = tension). Muscle spindles report muscle length."],
+[91,"14","Patellar reflex is an example of a",["Stretch","Crossed extensor","Withdrawal","Superficial"],0,0,"Tapping the tendon stretches the quadriceps."],
+[92,"14","A reflex arc contains all of the following except",["Receptor","Sensory neuron","Perception center","Integration center"],2,1,"Receptor → sensory neuron → integration center → motor neuron → effector. Perception isn't required."],
+[93,"14","How many cranial nerves are in the human body",["5","8","12","16"],2,2,"12 pairs."],
+[94,"14","This cranial nerve is responsible for eye movement",["III","II","I","V"],0,0,"Oculomotor (III). II = optic, I = olfactory, V = trigeminal."],
+[95,"15","This division of the autonomic nervous system is responsible for fight or flight",["Parasympathetic division","Sympathetic division"],1,1,"Parasympathetic = rest and digest."],
+[96,"15","This division has long postganglionic fibers and short preganglionic",["Parasympathetic","Sympathetic"],1,1,"Sympathetic ganglia sit near the spinal cord, so postganglionic fibers are long."],
+[97,"15","The interneurons are on the effector organ",["Parasympathetic","Sympathetic"],0,0,"Parasympathetic terminal ganglia lie on or in the effector organ."],
+[98,"15","What spinal regions does the sympathetic division come out of",["Thoracolumbar","Craniosacral"],0,1,"Sympathetic = thoracolumbar (T1–L2); parasympathetic = craniosacral."],
+[99,"15","What is the name of the terminal end of the spinal cord",["Filum terminale","Conus medullaris","Cauda equina"],1,1,"The cord tapers into the conus medullaris; the cauda equina is the nerve roots below."],
+[100,"15","Good luck on your final",["I'll need it","I do not need it I got this!"],-1,0,"Either answer counts. Good luck!"]
+];
+const L="abcde",KEY="ap1quiz-v1",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chs=Object.keys(CH);let sel=new Set(chs),S=null;
+const save=()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const byNum=n=>Q[n-1];
+const show=v=>{for(const s of["home","quiz","done","ainotes"])$(s).hidden=s!==v;$("foot").hidden=v!=="quiz";window.scrollTo(0,0)};
+
+function renderChips(){
+  $("chips").innerHTML=chs.map(c=>{const n=Q.filter(q=>q[1]===c).length;
+    return `<button class="chip" data-c="${c}" aria-pressed="${sel.has(c)}">Ch ${c.replace(/\+/g,", ")} · ${CH[c]}<small>${n}</small></button>`}).join("");
+  $("allBtn").textContent=sel.size===chs.length?"Clear all":"Select all";
+  $("startBtn").disabled=!sel.size;$("startBtn").style.opacity=sel.size?1:.5;
+}
+function home(){
+  S=load();renderChips();
+  if(S&&S.i<S.order.length){$("resumeBox").hidden=false;$("resumeTxt").textContent=`Question ${S.i+1} of ${S.order.length} · ${S.right} correct so far`}
+  else $("resumeBox").hidden=true;
+  show("home");
+}
+function start(nums){
+  if($("shuf").checked||nums.retry)for(let i=nums.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]]}
+  if($("limit").checked&&!nums.retry)nums=nums.slice(0,20);
+  S={order:[...nums],i:0,right:0,picks:{}};save();renderQ();show("quiz");
+}
+function renderQ(){
+  const n=S.order[S.i],q=byNum(n),pick=S.picks[n];
+  $("pos").textContent=`${S.i+1} / ${S.order.length}`;
+  $("score").textContent=`${S.right} correct`;
+  $("prog").style.width=(S.i/S.order.length*100)+"%";
+  $("qn").textContent=`Question ${n} · Ch ${q[1].replace(/\+/g,", ")}`;
+  $("qt").textContent=q[2];
+  $("opts").innerHTML=q[3].map((o,k)=>{let c="";
+    if(pick!==undefined){if(k===q[4]||q[4]<0&&k===pick)c="ok";else if(k===pick)c="bad"}
+    return `<button class="ans ${c}" data-k="${k}" ${pick!==undefined?"disabled":""}><b>${L[k]}</b><span>${esc(o)}</span></button>`}).join("");
+  if(pick!==undefined){
+    const ok=q[4]<0||pick===q[4];
+    const note=q[4]>=0&&q[5]!==q[4]?`<div class="note">The scanned sheet marked ${L[q[5]]}. ${esc(q[3][q[5]])}, which doesn't match the textbook answer.</div>`:"";
+    $("fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><strong>${ok?"Correct":"Not quite. Answer: "+L[q[4]]+". "+esc(q[3][q[4]])}</strong>${esc(q[6])}${note}</div>`;
+  }else $("fb").innerHTML="";
+  $("nextBtn").disabled=pick===undefined;
+  $("nextBtn").textContent=S.i===S.order.length-1?"See results":"Next";
+}
+function answer(k){
+  const n=S.order[S.i],q=byNum(n);if(S.picks[n]!==undefined)return;
+  S.picks[n]=k;if(q[4]<0||k===q[4])S.right++;save();renderQ();
+  $("fb").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+function finish(){
+  const tot=S.order.length,miss=S.order.filter(n=>{const q=byNum(n);return q[4]>=0&&S.picks[n]!==q[4]});
+  $("pct").textContent=Math.round(S.right/tot*100)+"%";
+  $("raw").textContent=`${S.right} of ${tot} correct`;
+  $("retryBtn").hidden=!miss.length;$("missH").hidden=!miss.length;
+  $("missList").innerHTML=miss.map(n=>{const q=byNum(n),p=S.picks[n];
+    return `<div class="miss"><p><strong>${n}. ${esc(q[2])}</strong></p><p class="y">You: ${p===undefined?"skipped":L[p]+". "+esc(q[3][p])}</p><p class="c">Answer: ${L[q[4]]}. ${esc(q[3][q[4]])}</p><p class="note">${esc(q[6])}</p></div>`}).join("");
+  S.missed=miss;S.i=tot;save();show("done");
+}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);renderChips()});
+$("allBtn").addEventListener("click",()=>{sel=sel.size===chs.length?new Set():new Set(chs);renderChips()});
+$("startBtn").addEventListener("click",()=>{if(sel.size)start(Q.filter(q=>sel.has(q[1])).map(q=>q[0]))});
+$("resumeBtn").addEventListener("click",()=>{renderQ();show("quiz")});
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".ans");if(b&&!b.disabled)answer(+b.dataset.k)});
+$("nextBtn").addEventListener("click",()=>{if(S.i>=S.order.length-1)finish();else{S.i++;save();renderQ();window.scrollTo(0,0)}});
+$("quitBtn").addEventListener("click",home);
+function aiNotes(){
+  const d=Q.filter(q=>q[4]>=0&&q[5]!==q[4]);
+  $("aiIntro").textContent=`On ${d.length} questions the answer marked on the scanned 11-30 practice sheet didn't match the textbook answer. The quiz scores the textbook answer; here is each choice I made. After that is one question where the sheet and the quiz agree but your class notes point the other way.`;
+  const extra=[[84,"The sheet and the quiz both say True, but the class notes call the hypothalamus the main visceral control center and the main integrative center of ANS activity, so the notes lean toward False. The quiz keeps True; ask your instructor which answer they want."]];
+  const li=(q,t)=>`<li><strong>${q[0]}. ${esc(q[2])}</strong><br>Sheet marked: ${L[q[5]]}. ${esc(q[3][q[5]])}<br>Quiz uses: ${L[q[4]]}. ${esc(q[3][q[4]])}<br><span class="note">${esc(t)}</span></li>`;
+  $("aiList").innerHTML=`<ol class="ai">${d.map(q=>li(q,q[6])).join("")}</ol><h2 style="margin:8px 0 12px">Where the class notes disagree</h2><ol class="ai">${extra.map(([n,t])=>li(byNum(n),t)).join("")}</ol>`;
+  show("ainotes");
+}
+$("aiBtn").addEventListener("click",aiNotes);
+$("aiBack").addEventListener("click",home);
+$("homeBtn").addEventListener("click",()=>{S=null;save();home()});
+$("retryBtn").addEventListener("click",()=>{const m=[...(S.missed||[])];m.retry=true;start(m)});
+document.addEventListener("keydown",e=>{if($("quiz").hidden)return;const k="abcde1234".indexOf(e.key.toLowerCase())%5;
+  if(k>=0&&e.key.length===1&&k<byNum(S.order[S.i])[3].length)answer(k);else if(e.key==="Enter"&&!$("nextBtn").disabled)$("nextBtn").click()});
+home();
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

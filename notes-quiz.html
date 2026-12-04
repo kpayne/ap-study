@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A&amp;P I Notes Quiz</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#b0123a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A&amp;P Study">
+<style>
+/* VOICE: calm, clinical study tool; quick to tap through on a phone.
+   IDEA: a lab practical card: one numbered question at a time, marked like a graded sheet.
+   PICTURE: the question card itself, with large answer buttons that mark right or wrong.
+   COLOUR and TYPE: white ground, deep ink, anatomical crimson accent; Archivo titles, Atkinson Hyperlegible body.
+   LAYOUT: single column up to 680px; header with progress; sticky Next bar at the bottom on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15131a);--card:light-dark(#f6f4f7,#211e27);--ink:light-dark(#1d1a22,#f1eef4);--mute:light-dark(#5f5967,#aaa3b3);
+--line:light-dark(#dcd6e0,#3a3542);--acc:light-dark(#b0123a,#ff5a7d);--accInk:light-dark(#fff,#1d0710);
+--ok:light-dark(#0b7a4b,#4fd69a);--okBg:light-dark(#e3f6ec,#123526);--bad:light-dark(#b3261e,#ff8a80);--badBg:light-dark(#fde7e5,#3b1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:680px;margin:0 auto;padding:16px max(4vw,16px) 120px}
+h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,7vw,44px)}h2{font-size:22px}
+.sub{color:var(--mute);margin:8px 0 20px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:48px;padding:12px 20px;border-radius:12px;font-weight:700;background:var(--acc);color:var(--accInk);width:100%}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px;text-align:left}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.chip small{opacity:.75;margin-left:4px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;margin:6px 0;font-size:16px}
+.opt input{width:22px;height:22px;accent-color:var(--acc)}
+.panel{background:var(--card);border-radius:16px;padding:16px 18px;margin:14px 0}
+.lbl{font-weight:700;font-size:15px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.qn{font-family:Archivo,sans-serif;font-weight:800;color:var(--acc);font-size:15px}
+.q{font-size:clamp(20px,5vw,24px);font-weight:700;line-height:1.3;margin:6px 0 16px}
+.ans{display:flex;width:100%;align-items:flex-start;gap:12px;text-align:left;min-height:56px;padding:14px 16px;margin:0 0 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:17px;transition:transform .12s}
+.ans:active{transform:scale(.985)}
+.ans b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:var(--bg);border:1.5px solid var(--line)}
+.ans.ok{border-color:var(--ok);background:var(--okBg)}.ans.ok b{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.ans.bad{border-color:var(--bad);background:var(--badBg)}.ans.bad b{background:var(--bad);color:var(--bg);border-color:var(--bad)}
+.ans[disabled]{cursor:default}.ans[disabled]:not(.ok):not(.bad){opacity:.6}
+.fb{border-radius:14px;padding:14px 16px;margin:6px 0 0;font-size:16px}
+.fb.ok{background:var(--okBg)}.fb.bad{background:var(--badBg)}
+.fb strong{display:block;margin-bottom:4px}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.foot .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.foot .btn{flex:1}.foot .alt{flex:0 0 auto;width:auto}
+.big{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(56px,16vw,88px);line-height:1;color:var(--acc)}
+.miss{border-top:1px solid var(--line);padding:12px 0}
+.miss p{margin:2px 0}.miss .y{color:var(--bad)}.miss .c{color:var(--ok);font-weight:700}
+.link{color:var(--acc);font-weight:700;text-decoration:underline;padding:8px 0;min-height:44px}
+[hidden]{display:none!important}
+.ai{padding-left:20px}.ai li{margin:0 0 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="home">
+    <a href="./" class="applink" style="display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:700;text-decoration:none">← All study tools</a>
+    <h1>A&amp;P I notes quiz</h1>
+    <p class="sub">435 questions written from the class notes for chapters 10–15, in the style of the practice exam. Tap an answer to see if you're right.</p>
+    <div class="panel" id="resumeBox" hidden>
+      <div class="lbl">Quiz in progress</div>
+      <p id="resumeTxt" style="margin:4px 0 12px"></p>
+      <button class="btn" id="resumeBtn">Resume</button>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <h2 style="flex:1 1 auto">Chapters</h2>
+      <button class="link" id="allBtn" style="flex:0 0 auto">Select all</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="panel">
+      <label class="opt"><input type="checkbox" id="shuf" checked> Shuffle question order</label>
+      <label class="opt"><input type="checkbox" id="limit"> Only 20 questions</label>
+    </div>
+    <button class="btn" id="startBtn">Start quiz</button>
+    <p style="text-align:center;margin:16px 0 0"><button class="link" id="aiBtn">Notes from AI</button></p>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="top"><span id="pos"></span><span id="score"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="qn" id="qn"></div>
+    <div class="q" id="qt"></div>
+    <div id="opts"></div>
+    <div id="fb"></div>
+  </section>
+
+  <section id="ainotes" hidden>
+    <h1>Notes from AI</h1>
+    <p class="sub">The quiz answers come from your class notes. In 6 places the notes were unclear or contradicted each other, so I had to choose:</p>
+    <ol class="ai"><li><strong>Cardiac muscle &quot;multinucleated&quot;</strong><br>The muscle notes call cardiac muscle multinucleated. Textbooks say cardiac cells usually have one nucleus, so the quiz has no question about it.</li><li><strong>Actin &quot;made of troponin and tropomyosin&quot;</strong><br>The quiz only asks that troponin and tropomyosin block the myosin heads, not what actin is made of.</li><li><strong>Sarcolemma &quot;part of endomysium&quot;</strong><br>The sarcolemma is the muscle cell&#x27;s membrane, not connective tissue, so the quiz leaves this out.</li><li><strong>Nerve &quot;part of CNS&quot;</strong><br>The 10-27 notes say a nerve is part of the CNS, but the 11-15 notes say a tract is CNS and a nerve is PNS. The quiz uses the later version: tract = CNS, nerve = PNS.</li><li><strong>Absolute refractory period</strong><br>The notes give two definitions. The quiz uses &quot;caused by the Na+ inactivation gate&quot; and leaves out &quot;from -90 to -70&quot;.</li><li><strong>The four brain regions</strong><br>The list in the notes names &quot;cerebrum&quot; twice. The quiz uses cerebrum, diencephalon, brainstem and cerebellum.</li></ol>
+    <button class="btn alt" id="aiBack">Back</button>
+  </section>
+
+  <section id="done" hidden>
+    <div class="lbl">Your score</div>
+    <div class="big" id="pct"></div>
+    <p id="raw" class="sub"></p>
+    <div class="row" style="margin-bottom:20px">
+      <button class="btn" id="retryBtn">Retry missed</button>
+      <button class="btn alt" id="homeBtn">New quiz</button>
+    </div>
+    <h2 id="missH">Missed questions</h2>
+    <div id="missList"></div>
+  </section>
+</main>
+
+<div class="foot" id="foot" hidden><div class="in">
+  <button class="btn alt" id="quitBtn">Quit</button>
+  <button class="btn" id="nextBtn" disabled>Next</button>
+</div></div>
+
+<script>
+{
+// [num, chapter, question, options, correctIndex, explanation]
+const CH={"10": "Muscle tissue", "11": "The muscles", "12": "Nervous tissue", "13": "Brain & spinal cord", "14": "PNS, senses & reflexes", "15": "Autonomic NS"};
+const Q=[
+[1, "10", "This is the structural and functional unit of striated muscle.", ["Motor unit", "Fascicle", "Myofibril", "Sarcomere"], 3, "The sarcomere is the structural and functional unit of striated (skeletal and cardiac) muscle; there are thousands per fiber."],
+[2, "10", "These two proteins block the myosin heads from grabbing actin when the muscle is at rest.", ["Actin and myosin", "Titin and myomesin", "Troponin and tropomyosin", "Myoglobin and glycogen"], 2, "Troponin and tropomyosin sit on the thin filament and block the myosin-binding sites."],
+[3, "10", "Which of the following is not one of the sarcomere proteins listed in the notes?", ["Myoglobin", "Myomesin", "Tropomyosin", "Titin"], 0, "The notes list actin, myosin, troponin, tropomyosin, titin and myomesin. Myoglobin is the oxygen-holding protein of the fiber."],
+[4, "10", "This is the first event at the neuromuscular junction.", ["ACh binds to ACh receptors", "An action potential arrives at the synaptic end bulb", "Ca2+ causes exocytosis of ACh", "Na+ rushes into the muscle cell"], 1, "NMJ order: AP arrives at end bulb, voltage-sensitive Ca2+ channels open, Ca2+ rushes in, ACh exocytosis, ACh crosses cleft and binds, Na+ rushes in, end plate goes from - to +."],
+[5, "10", "When the action potential reaches the synaptic end bulb, these channels open.", ["Ligand-gated Na+ channels", "Voltage-sensitive Ca2+ channels", "K+ leakage channels", "Voltage-gated Cl- channels"], 1, "Voltage-sensitive calcium channels open and Ca2+ rushes into the end bulb."],
+[6, "10", "Calcium rushing into the synaptic end bulb causes:", ["Hyperpolarization of the end bulb", "Exocytosis of acetylcholine (ACh)", "Reuptake of ACh", "Closing of the ACh receptors"], 1, "Ca2+ triggers exocytosis of ACh into the synaptic cleft."],
+[7, "10", "After ACh binds to its receptors on the muscle, this ion rushes into the cell through them.", ["Cl-", "Na+", "Ca2+", "K+"], 1, "ACh receptors let Na+ rush in, changing the motor end plate from negative to positive."],
+[8, "10", "When Na+ rushes in at the motor end plate, its charge changes from:", ["Neutral to negative", "It does not change", "Positive to negative", "Negative to positive"], 3, "Na+ entry depolarizes the motor end plate from - to +."],
+[9, "10", "Put these NMJ events in order: (1) ACh exocytosis, (2) Ca2+ enters the end bulb, (3) Na+ enters the muscle cell, (4) ACh binds its receptors.", ["1, 2, 4, 3", "2, 1, 4, 3", "2, 4, 1, 3", "4, 2, 1, 3"], 1, "Ca2+ in, then ACh released, then ACh binds, then Na+ rushes in."],
+[10, "10", "The sarcolemma continues deep into the muscle fiber as the:", ["T tubules", "Sarcoplasmic reticulum", "Z discs", "Terminal cisternae"], 0, "T (transverse) tubules are extensions of the sarcolemma."],
+[11, "10", "These structures of the sarcoplasmic reticulum store calcium.", ["Terminal cisternae", "Z discs", "Mitochondria", "T tubules"], 0, "The terminal cisternae of the SR store Ca2+; the SR sits between two T tubules."],
+[12, "10", "The I band contains:", ["Only thick (myosin) filaments", "Only thin (actin) filaments", "Only titin", "Mostly thick filaments"], 1, "I band = thin filaments only (actin). The A band is mainly thick but contains both."],
+[13, "10", "The A band contains:", ["No filaments", "Only thin filaments", "Only titin", "Mainly thick filaments, but both thick and thin"], 3, "The A band spans the length of the thick filaments and overlaps thin filaments."],
+[14, "10", "The thick filament of the sarcomere is made of:", ["Tropomyosin", "Myosin", "Troponin", "Actin"], 1, "Myosin = thick filament; actin = thin filament."],
+[15, "10", "This line is in the middle of the sarcomere, has only thick filaments, and contraction pulls toward it.", ["I band", "Z disc", "M line", "Sarcolemma"], 2, "The M line is the middle of the sarcomere; filaments slide toward it."],
+[16, "10", "The Z disc is found in the center of the:", ["H zone", "A band", "M line", "I band"], 3, "Z discs bisect the I band and mark the ends of each sarcomere."],
+[17, "10", "This zone of the sarcomere contains only thick filaments.", ["Z disc", "I band", "H zone", "Terminal cisterna"], 2, "The H zone (around the M line) has only thick filaments."],
+[18, "10", "During contraction all of the following happen except:", ["The I band shortens", "Thin filaments slide toward the M line", "The A band shortens", "The sarcomere shortens from Z disc to Z disc"], 2, "The A band and the M line do not change length; the I band and sarcomere shorten."],
+[19, "10", "During contraction only the thin filaments move; the thick filaments pull them.", ["True", "False"], 0, "Thick filaments stay put and pull the thin filaments toward the M line."],
+[20, "10", "This type of contraction happens when the muscle shortens as it moves a load.", ["Isometric", "Isotonic eccentric", "Isotonic concentric", "Treppe"], 2, "Concentric = the muscle shortens."],
+[21, "10", "Slowly lowering a heavy box, with the muscle lengthening while it contracts, is a(n):", ["Twitch", "Isotonic concentric contraction", "Isometric contraction", "Isotonic eccentric contraction"], 3, "Eccentric = the muscle lengthens."],
+[22, "10", "Holding your arm straight out with no change in muscle length is a(n):", ["Recruitment", "Isometric contraction", "Isotonic eccentric contraction", "Isotonic concentric contraction"], 1, "Isometric = no length change; force does not exceed the resistance."],
+[23, "10", "This is a motor neuron plus all of the muscle fibers it innervates.", ["Sarcomere", "Neuromuscular junction", "Motor unit", "Fascicle"], 2, "Motor unit = one neuron and all the fibers it supplies."],
+[24, "10", "Small motor units (about 6 fibers per neuron) are found in these muscles, used for fine control.", ["Thigh muscles", "Extraocular (eye) muscles", "Back muscles", "Gluteal muscles"], 1, "Small motor units give fine control, e.g. the extraocular muscles."],
+[25, "10", "Large motor units, with thousands of fibers per neuron, are found in the:", ["Eye, for fine movement", "Fingers, for writing", "Larynx, for speech", "Back and thigh, for gross movement"], 3, "Large motor units produce powerful, gross movements."],
+[26, "10", "Increasing the strength of a contraction by activating more motor units is called:", ["Atrophy", "Hypertrophy", "Treppe", "Recruitment"], 3, "Recruitment = adding more motor units."],
+[27, "10", "Loss of muscle mass when a muscle is no longer being sent signals (\"use it or lose it\") is:", ["Hypertonia", "Hypertrophy", "Recruitment", "Atrophy"], 3, "Atrophy = loss of muscle."],
+[28, "10", "Building and breaking down muscle so the body lays down more muscle (as at the gym) is:", ["Hypotonia", "Treppe", "Atrophy", "Hypertrophy"], 3, "Hypertrophy = growth of muscle."],
+[29, "10", "Skeletal muscle is all of the following except:", ["Voluntary", "Multinucleated", "Striated", "Involuntary"], 3, "Skeletal muscle is striated, voluntary and multinucleated."],
+[30, "10", "Smooth muscle is:", ["Non-striated, voluntary and multinucleated", "Striated, involuntary and branched", "Non-striated, involuntary and uninucleated", "Striated, voluntary and multinucleated"], 2, "Smooth muscle: no striations, involuntary, one nucleus; it squeezes in on itself."],
+[31, "10", "Smooth muscle is found in all of the following except:", ["Biceps brachii", "Arrector pili", "GI tract", "Eye"], 0, "The notes list the GI tract, eye and arrector pili; the biceps is skeletal muscle."],
+[32, "10", "Smooth muscle is controlled by:", ["Autonomic neurons", "Voluntary thought", "Somatic motor neurons", "The cerebellum only"], 0, "Smooth muscle is involuntary and innervated by autonomic neurons."],
+[33, "10", "Intercalated discs and gap junctions are features of:", ["Skeletal muscle", "Smooth muscle", "All muscle types", "Cardiac muscle"], 3, "Cardiac muscle is a branched network joined by intercalated discs with gap junctions."],
+[34, "10", "Intercalated discs in cardiac muscle allow:", ["Attachment of muscle to bone", "Voluntary control of the heart", "Rapid, continuous communication for rhythmic contraction", "Storage of calcium"], 2, "They let the cells communicate quickly so the heart contracts rhythmically."],
+[35, "10", "Which muscle type is striated but involuntary?", ["Cardiac", "Skeletal", "Smooth", "None of the above"], 0, "Cardiac muscle is striated and involuntary."],
+[36, "10", "Which of the following is not one of the four properties of muscle tissue?", ["Elasticity", "Contractility", "Excitability", "Secretion", "Extensibility"], 3, "The four properties are excitability, elasticity, extensibility and contractility."],
+[37, "10", "The only active thing a muscle can do is shorten; extension is just a return to resting length.", ["True", "False"], 0, "Muscles only pull (shorten); lengthening is passive."],
+[38, "10", "This connective tissue layer wraps the whole muscle and is dense irregular connective tissue.", ["Epimysium", "Perimysium", "Endomysium", "Aponeurosis"], 0, "Epi = upon, the whole muscle."],
+[39, "10", "The perimysium surrounds:", ["Myofilaments", "The whole muscle", "Fascicles", "Individual muscle fibers"], 2, "Peri = around the fascicles (bundles of fibers)."],
+[40, "10", "This connective tissue surrounds each individual muscle fiber and carries collagen, reticular fibers and nutrients.", ["Endomysium", "Fascia", "Epimysium", "Perimysium"], 0, "Endo = within, around each fiber."],
+[41, "10", "This ion is the most important ion for muscle contraction and nerve stimulation.", ["Cl-", "Na+", "K+", "Ca2+"], 3, "The notes single out calcium."],
+[42, "10", "The latent period of a muscle twitch lasts about:", ["2 ms", "500 ms", "50 ms", "5 ms"], 3, "Latent period = about 5 ms between the stimulus and the start of contraction."],
+[43, "10", "During this period of the twitch the myosin heads are pulling.", ["Refractory period", "Latent period", "Contraction period", "Relaxation period"], 2, "Contraction period = cross bridges are active."],
+[44, "10", "This phase takes up the majority of a muscle twitch, as Ca2+ is returned to the SR.", ["Relaxation period", "Contraction period", "Recruitment", "Latent period"], 0, "Relaxation is the longest phase."],
+[45, "10", "In the notes, tension going up and down until the weight can't be taken is called:", ["Atrophy", "Treppe", "Muscle tone", "Recruitment"], 1, "Treppe (staircase effect)."],
+[46, "10", "Muscle tension is only about length; weight does not change it.", ["True", "False"], 1, "The notes say tension isn't only length; it can be weight."],
+[47, "10", "Slow oxidative fibers are all of the following except:", ["Fatigue resistant", "Rich in mitochondria", "Red", "Large in diameter", "Well supplied with blood"], 3, "Slow oxidative fibers are small in diameter, aerobic, red and fatigue resistant with low tension."],
+[48, "10", "Fast glycolytic fibers are:", ["Intermediate in every way", "White, large in diameter, high in glycogen and quick to fatigue", "Rich in myoglobin and mitochondria", "Red, small in diameter and fatigue resistant"], 1, "Fast glycolytic = anaerobic, large, high glycogen, high tension, few mitochondria, little myoglobin, white, fatigue quickly."],
+[49, "10", "This fiber type is intermediate between slow oxidative and fast glycolytic.", ["Cardiac", "Fast oxidative", "Slow glycolytic", "Smooth"], 1, "Fast oxidative fibers are intermediate."],
+[50, "10", "This fiber type has few mitochondria, little myoglobin and relies on anaerobic glycolysis for rapid, forceful contractions.", ["Slow oxidative", "Smooth", "Fast oxidative", "Fast glycolytic"], 3, "Fast glycolytic fibers are built for short bursts."],
+[51, "10", "This fiber type is red, aerobic, low tension and resistant to fatigue.", ["Slow oxidative", "Fast glycolytic", "Fast oxidative", "None of the above"], 0, "Slow oxidative: many mitochondria, extensive blood supply, red."],
+[52, "10", "Glycogen is:", ["An oxygen-holding protein", "A thick filament protein", "A neurotransmitter", "Stored glucose"], 3, "Glycogen = stored glucose; fast glycolytic fibers are high in it."],
+[53, "10", "Myoglobin in muscle fibers:", ["Stores glucose", "Stores calcium", "Blocks myosin heads", "Holds oxygen"], 3, "Myoglobin holds O2 and makes oxidative fibers red."],
+[54, "10", "Glycolysis of one glucose molecule without oxygen yields:", ["2 ATP and lactic acid", "36 ATP and CO2", "2 ATP and CO2 only", "No ATP"], 0, "Anaerobic glycolysis: 1 glucose gives 2 ATP plus lactic acid."],
+[55, "10", "The body uses oxidative (aerobic) energy first.", ["True", "False"], 0, "Per the notes, oxidative energy is used first."],
+[56, "10", "Exercise cramps are linked to:", ["Excess myoglobin", "Too much oxygen", "Not enough O2 and a buildup of lactic acid", "Loss of troponin"], 2, "Without enough O2, glycolysis builds up lactic acid."],
+[57, "10", "Partial contraction of a resting muscle that stabilizes joints and maintains posture is called:", ["Hypertrophy", "Recruitment", "Treppe", "Muscle tone"], 3, "Muscle tone keeps muscles slightly contracted."],
+[58, "10", "CNS damage or fewer stimulatory signals reaching a muscle can lead to:", ["Treppe", "Hypertonia", "Hypertrophy", "Hypotonia or atrophy"], 3, "Less stimulation = reduced tone (hypotonia) and atrophy."],
+[59, "10", "Excessive muscle tone accompanied by hyperreflexia is:", ["Atrophy", "Hypotonia", "Hypertonia", "Recruitment"], 2, "Hypertonia = too much tone."],
+[60, "10", "The two types of exercise named in the notes are:", ["Fast and slow", "Endurance and resistance", "Isometric and isotonic", "Aerobic and glycolytic"], 1, "Endurance (aerobic) and resistance (strength) exercise."],
+[61, "10", "Per the notes, the main problem in muscle with aging is:", ["Extra motor units", "Too much glycogen", "Nerve hypoxia", "Excess muscle tone"], 2, "The notes name nerve hypoxia with age as the main problem."],
+[62, "11", "Muscles are named by all of the following except:", ["Attachments", "Size", "Location", "Shape", "Color"], 4, "Names come from shape, size, location and attachments."],
+[63, "11", "This is the main agonist responsible for a movement.", ["Antagonist", "Synergist", "Prime mover", "Fixator"], 2, "Prime mover = main agonist."],
+[64, "11", "A muscle that helps the prime mover is a(n):", ["Aponeurosis", "Synergist", "Antagonist", "Prime mover"], 1, "Synergists assist the prime mover."],
+[65, "11", "This muscle opposes the action of the prime mover.", ["Synergist", "Antagonist", "Fixator", "Agonist"], 1, "Antagonist = opposes."],
+[66, "11", "The rotator cuff, scapular stabilizers and core muscles often act as:", ["Aponeuroses", "Synergists", "Antagonists", "Prime movers"], 1, "The notes list them as common synergists."],
+[67, "11", "This fascicle arrangement comes together at a single point.", ["Multipennate", "Circular", "Convergent", "Parallel"], 2, "Convergent fascicles converge on one attachment."],
+[68, "11", "The orbicularis muscles have this fascicle arrangement.", ["Fusiform", "Bipennate", "Circular", "Convergent"], 2, "Orbicularis oris/oculi = circular."],
+[69, "11", "The deltoid is an example of this fascicle arrangement.", ["Multipennate", "Circular", "Bipennate", "Unipennate"], 0, "Deltoid = multipennate."],
+[70, "11", "Which of the following is not a fascicle arrangement?", ["Bipennate", "Striated", "Fusiform", "Unipennate", "Parallel"], 1, "Arrangements: convergent, circular, parallel, fusiform, unipennate, bipennate, multipennate."],
+[71, "11", "This connects muscle to bone.", ["Aponeurosis", "Ligament", "Linea alba", "Tendon"], 3, "Tendon = muscle to bone."],
+[72, "11", "This connects bone to bone.", ["Aponeurosis", "Tendon", "Fascicle", "Ligament"], 3, "Ligament = bone to bone."],
+[73, "11", "A strong, flat sheath that connects muscle to muscle is a(n):", ["Tendon", "Endomysium", "Ligament", "Aponeurosis"], 3, "Aponeurosis = sheet-like connection between muscles."],
+[74, "11", "The muscles that move the eye are skeletal muscles.", ["True", "False"], 0, "The notes state eye muscles are skeletal."],
+[75, "11", "The muscles of mastication (TIME) include all of the following except:", ["Lateral (external) pterygoid", "Masseter", "Medial (internal) pterygoid", "Sternocleidomastoid", "Temporalis"], 3, "TIME = Temporalis, Internal pterygoid, Masseter, External pterygoid."],
+[76, "11", "In the mnemonic TIME for the muscles of mastication, the I stands for:", ["Intercostal", "Infrahyoid", "Iliacus", "Internal (medial) pterygoid"], 3, "Internal = medial pterygoid."],
+[77, "11", "In the mnemonic TIME, the E stands for:", ["External oblique", "Erector spinae", "External (lateral) pterygoid", "Epicranius"], 2, "External = lateral pterygoid."],
+[78, "11", "This bone divides the neck muscles: muscles above it act on the mandible, muscles below it are neck muscles.", ["Sternum", "Mandible", "Clavicle", "Hyoid"], 3, "The hyoid is the divider."],
+[79, "11", "This tendinous muscle sits right next to the hyoid.", ["Digastric", "Mylohyoid", "Omohyoid", "Masseter"], 0, "Digastric = two bellies joined by a tendon at the hyoid."],
+[80, "11", "This muscle lies along the bottom of the mandible.", ["Omohyoid", "Mylohyoid", "Sternothyroid", "Temporalis"], 1, "Mylohyoid forms the floor under the mandible."],
+[81, "11", "This small muscle runs toward the angle of the mandible.", ["Sternocleidomastoid", "Digastric", "Stylohyoid", "Sternothyroid"], 2, "Stylohyoid is small and runs toward the angle."],
+[82, "11", "This hyoid muscle sits slightly lateral in the neck.", ["Digastric", "Mylohyoid", "Masseter", "Omohyoid"], 3, "Omohyoid is the lateral one."],
+[83, "11", "This muscle runs from the sternum to the larynx.", ["Stylohyoid", "Mylohyoid", "Sternocleidomastoid", "Sternothyroid"], 3, "Sternothyroid attaches to the thyroid cartilage of the larynx."],
+[84, "11", "This muscle runs from the sternum to the mastoid process.", ["Sternocleidomastoid", "Temporalis", "Omohyoid", "Sternothyroid"], 0, "Sterno-cleido-mastoid: sternum, clavicle, mastoid."],
+[85, "11", "This is the most superficial abdominal muscle (the \"six pack\").", ["Psoas", "Transversus abdominis", "Internal oblique", "Rectus abdominis"], 3, "Rectus abdominis is most superficial in front."],
+[86, "11", "This is the deepest abdominal muscle.", ["Serratus anterior", "Transversus abdominis", "External oblique", "Rectus abdominis"], 1, "Transversus abdominis is deepest."],
+[87, "11", "The fibers of the external oblique run:", ["Vertically", "Lateral to medial", "Medial to lateral", "In a circle"], 1, "External oblique: lateral to medial (hands in pockets)."],
+[88, "11", "The fibers of the internal oblique run:", ["In a circle", "Lateral to medial", "Medial to lateral", "Vertically"], 2, "Internal oblique runs the opposite way to the external."],
+[89, "11", "This tendinous vertical band runs down the midline of the abdomen.", ["Filum terminale", "Inguinal ligament", "Aponeurosis of the deltoid", "Linea alba"], 3, "Linea alba = white line."],
+[90, "11", "This muscle lies on top of the ribs on the side of the chest.", ["Rectus abdominis", "Iliacus", "Serratus anterior", "Psoas"], 2, "Serratus anterior sits on the ribs."],
+[91, "11", "This is the only muscle that attaches into the intervertebral discs.", ["Iliacus", "Latissimus dorsi", "Diaphragm", "Psoas"], 3, "The psoas attaches into the discs."],
+[92, "11", "This muscle sits in the iliac fossa and joins the psoas at the lesser trochanter.", ["Sartorius", "Serratus anterior", "Iliacus", "Rectus abdominis"], 2, "Iliacus + psoas = iliopsoas, inserting on the lesser trochanter."],
+[93, "11", "This is the most important muscle of respiration.", ["External intercostals", "Rectus abdominis", "Diaphragm", "Sternocleidomastoid"], 2, "The diaphragm creates the pressure gradient for breathing."],
+[94, "11", "When the diaphragm contracts:", ["The thoracic cage opens, pressure drops and air enters", "Nothing happens to pressure", "Pressure rises and air leaves", "The ribs are pulled down and air leaves"], 0, "Contraction enlarges the chest and lowers pressure, so air flows in."],
+[95, "11", "Relaxation of the diaphragm causes:", ["Exhalation", "Coughing", "Hiccups", "Inhalation"], 0, "Relaxing the diaphragm = exhalation."],
+[96, "11", "Per the notes, the diaphragm attaches to:", ["The hyoid", "The sternum only", "T12 and the false ribs", "C1 and the true ribs"], 2, "Notes: diaphragm attaches to T12 and the false ribs."],
+[97, "11", "These muscles lie between the ribs.", ["Psoas", "Obliques", "Intercostals", "Serratus anterior"], 2, "Inter-costal = between ribs."],
+[98, "11", "Of the hamstrings, the \"M\" in semimembranosus can remind you that it lies:", ["Medial", "In the arm", "Most superficial", "Most lateral"], 0, "Semimembranosus is medial; semitendinosus is lateral to it."],
+[99, "11", "Semitendinosus lies ___ to semimembranosus.", ["Deep", "Lateral", "Medial", "Superior"], 1, "Semimembranosus is medial; semitendinosus is lateral."],
+[100, "11", "Which of the following is a thigh muscle?", ["Serratus anterior", "Sartorius", "Omohyoid", "Masseter"], 1, "Sartorius is in the thigh."],
+[101, "12", "This is the distribution of charge across the cell membrane.", ["Membrane potential", "Threshold", "Action potential", "Synapse"], 0, "Membrane potential = charge difference across the membrane."],
+[102, "12", "Which of the following is not a state of the membrane potential described in the notes?", ["Depolarization", "Decussation", "Repolarization", "Hyperpolarization"], 1, "Decussation is crossing over of tracts."],
+[103, "12", "Action potentials are described as:", ["All-or-nothing and always the same size", "Larger with a stronger stimulus", "Graded with the stimulus", "Decaying with distance"], 0, "An AP either fires fully or not at all."],
+[104, "12", "A stronger stimulus affects action potentials by producing:", ["Longer action potentials", "Larger action potentials", "No change at all", "More frequent action potentials"], 3, "Strength is coded by frequency, not size."],
+[105, "12", "The resting membrane potential of a neuron is about:", ["-55 mV", "-70 mV", "+30 mV", "-90 mV"], 1, "Rest = -70 mV."],
+[106, "12", "Threshold for an action potential is about:", ["-90 mV", "-55 mV", "-70 mV", "+30 mV"], 1, "Threshold = -55 mV."],
+[107, "12", "The peak of the action potential is about:", ["0 mV", "-90 mV", "+30 mV", "-55 mV"], 2, "Peak = +30 mV."],
+[108, "12", "During hyperpolarization the membrane reaches about:", ["+30 mV", "-90 mV", "-55 mV", "-70 mV"], 1, "K+ channels stay open longer, so it dips to about -90 mV."],
+[109, "12", "The size of a graded potential is:", ["Proportional to the strength of the stimulus", "Always larger than an AP", "Always the same", "Unrelated to the stimulus"], 0, "Graded potentials grade with stimulus strength."],
+[110, "12", "A longer stimulus applied to make a graded potential produces:", ["A stronger depolarization", "A longer depolarization, but not a stronger one", "A larger action potential", "Hyperpolarization only"], 1, "Duration changes length, not size."],
+[111, "12", "A graded potential that stays below threshold will:", ["Become a hyperpolarization of -90", "Decay back to resting potential", "Fire an action potential anyway", "Travel the whole axon"], 1, "Subthreshold graded potentials fade out."],
+[112, "12", "Depending on the ion channels involved, some graded potentials hyperpolarize the membrane.", ["True", "False"], 0, "Graded potentials can depolarize or hyperpolarize."],
+[113, "12", "Summation of graded potentials to decide whether to fire happens at the:", ["Dendrite tips", "Synaptic cleft", "Node of Ranvier", "Axon hillock"], 3, "The axon hillock is the last checkpoint (quality control)."],
+[114, "12", "An EPSP is:", ["Always an action potential", "Depolarizing", "A refractory period", "Hyperpolarizing"], 1, "Excitatory postsynaptic potential = depolarizing."],
+[115, "12", "An IPSP is:", ["Depolarizing", "A type of glial cell", "Hyperpolarizing", "All-or-nothing"], 2, "Inhibitory postsynaptic potential = hyperpolarizing."],
+[116, "12", "This is the connection between a neuron and its target.", ["Ganglion", "Synapse", "Tract", "Node"], 1, "Synapse = junction between neuron and target cell."],
+[117, "12", "At the synapse, entry of this ion into the presynaptic end bulb causes vesicles to fuse and release neurotransmitter.", ["Cl-", "K+", "Ca2+", "Na+"], 2, "Ca2+ triggers vesicle fusion."],
+[118, "12", "Neurotransmitter is removed from the synaptic cleft by all of the following except:", ["Enzymatic degradation", "Reuptake by the neuron", "Reuptake by glial cells", "Exocytosis into the cleft"], 3, "Removal: enzymes, neuronal reuptake, glial reuptake."],
+[119, "12", "An action potential lasts about:", ["2 ms", "5 ms", "1 second", "50 ms"], 0, "An AP lasts about 2 ms."],
+[120, "12", "The absolute refractory period is due to:", ["The Na+/K+ pump", "Ca2+ entering", "The Na+ inactivation gate", "K+ leakage channels"], 2, "While Na+ channels are inactivated no new AP can start."],
+[121, "12", "During the relative refractory period a new action potential:", ["Fires automatically", "Needs a stronger stimulus because K+ is still flowing out", "Is impossible", "Needs a weaker stimulus"], 1, "K+ outflow makes the cell harder to excite."],
+[122, "12", "In continuous conduction the action potential travels:", ["Toward the soma", "In one direction, toward the axon terminals", "Only along dendrites", "In both directions"], 1, "APs travel one way, toward the terminals."],
+[123, "12", "The action potential cannot travel backward along the axon because:", ["Na+ channels are inactivated and K+ channels are open behind it", "The soma absorbs it", "The myelin blocks it", "Ca2+ channels close"], 0, "Inactivated Na+ and open K+ channels prevent re-depolarization behind the AP."],
+[124, "12", "This type of conduction jumps from node to node along myelinated axons.", ["Summation", "Graded conduction", "Continuous conduction", "Saltatory conduction"], 3, "Saltatory = leaping."],
+[125, "12", "Axon diameter affects conduction speed by changing:", ["The resting potential", "Threshold voltage", "The number of synapses", "Resistance"], 3, "Wider axons have less resistance and conduct faster."],
+[126, "12", "A tract is part of the ___, while a nerve is part of the ___.", ["PNS; PNS", "CNS; PNS", "CNS; CNS", "PNS; CNS"], 1, "The 11-15 notes: a tract is central nervous system, a nerve is peripheral nervous system."],
+[127, "12", "The optic nerve runs from:", ["The brain to the spinal cord", "The chiasm to the brain", "The ear to the brainstem", "The eye to the optic chiasm"], 3, "Optic nerve: eye to chiasm; optic tract: chiasm to brain."],
+[128, "12", "This is a cluster of nerve cell bodies in the PNS.", ["Nucleus", "Tract", "Nerve", "Ganglion"], 3, "Ganglia = cell body clusters in the PNS; nuclei are in the CNS."],
+[129, "12", "In the CNS, a nucleus is:", ["The DNA-holding organelle only", "A center of function made of cell bodies", "A glial cell", "A bundle of axons"], 1, "In the CNS a nucleus is a cluster of cell bodies with a function."],
+[130, "12", "The three functions of the nervous system are:", ["Sensation, integration and response", "Digestion, absorption and elimination", "Contraction, relaxation and recovery", "Filtration, secretion and reabsorption"], 0, "Sensory input, integration, motor output."],
+[131, "12", "This division of the nervous system controls digestion and works independently of the CNS.", ["Enteric", "Sympathetic", "Central", "Somatic"], 0, "The enteric nervous system runs the GI tract."],
+[132, "12", "The somatic nervous system is:", ["Part of the CNS", "Conscious and voluntary, with some reflexes", "Involuntary and maintains homeostasis", "Only for digestion"], 1, "Somatic = conscious control of skeletal muscle."],
+[133, "12", "The autonomic nervous system is:", ["Involuntary and maintains homeostasis", "Only sensory", "Only in the brain", "Voluntary"], 0, "Autonomic = unconscious control."],
+[134, "12", "Glia means:", ["Star", "Glue", "Sheath", "Nerve"], 1, "Glial cells are the support (\"glue\") cells."],
+[135, "12", "This glial cell supports neurons, touches blood vessels and pia mater, and forms the blood-brain barrier.", ["Microglia", "Schwann cell", "Astrocyte", "Oligodendrocyte"], 2, "Astrocytes form the BBB."],
+[136, "12", "The blood-brain barrier lets all of the following through except:", ["Amino acids", "Water", "White blood cells", "Glucose"], 2, "Glucose, amino acids, H2O and small particles pass; WBCs do not."],
+[137, "12", "This glial cell makes myelin in the CNS.", ["Astrocyte", "Schwann cell", "Oligodendrocyte", "Satellite cell"], 2, "Oligodendrocytes myelinate CNS axons."],
+[138, "12", "This glial cell provides immune surveillance and phagocytosis in the CNS.", ["Satellite cell", "Astrocyte", "Microglia", "Ependymal cell"], 2, "Microglia are the CNS immune cells."],
+[139, "12", "These glial cells line the ventricles and are involved with CSF.", ["Satellite cells", "Schwann cells", "Microglia", "Ependymal cells"], 3, "Ependymal cells line the ventricles."],
+[140, "12", "The choroid plexus is made of:", ["Microglia", "Ependymal cells plus blood vessels", "Astrocytes plus neurons", "Schwann cells"], 1, "Choroid plexus: ependymal cells and capillaries with tight junctions, a single layer, filtering CSF."],
+[141, "12", "This glial cell supports sensory and autonomic neuron cell bodies in the PNS.", ["Astrocyte", "Oligodendrocyte", "Satellite cell", "Schwann cell"], 2, "Satellite cells surround PNS cell bodies."],
+[142, "12", "This PNS glial cell wraps a single segment of a single axon.", ["Oligodendrocyte", "Satellite cell", "Microglia", "Schwann cell"], 3, "Schwann cells myelinate PNS axons."],
+[143, "12", "Myelin is made of:", ["Phospholipids and proteins", "Carbohydrates only", "Actin and myosin", "Collagen"], 0, "Myelin = phospholipid and protein membrane wraps."],
+[144, "12", "Which pairing of myelinating cell and location is correct?", ["Astrocytes in both", "Schwann cells in the CNS; oligodendrocytes in the PNS", "Microglia in the PNS", "Oligodendrocytes in the CNS; Schwann cells in the PNS"], 3, "Oligodendrocytes = CNS; Schwann = PNS."],
+[145, "12", "This is the critical voltage needed to trigger an all-or-nothing action potential.", ["Hyperpolarization", "Graded potential", "Resting potential", "Threshold"], 3, "Threshold = the trigger point (about -55 mV)."],
+[146, "12", "A localized change in membrane potential whose size is proportional to the stimulus is a(n):", ["Synapse", "Graded potential", "Refractory period", "Action potential"], 1, "Graded potentials are local and proportional."],
+[147, "12", "Per the notes, the path of a sensation that leads to movement is:", ["Muscle, lower motor neuron, thalamus, cortex", "Thalamus, cerebellum, muscle", "Cortex, thalamus, synapse, muscle", "Synapse, thalamus, cerebral cortex, precentral gyrus, lower motor neuron, muscle"], 3, "Signals relay through the thalamus to the cortex, then out via the precentral gyrus and lower motor neuron."],
+[148, "12", "The PNS includes all of the following except:", ["Cranial nerves", "Spinal nerves", "Ganglia", "Spinal cord"], 3, "CNS = brain and spinal cord; PNS = nerves and ganglia (cranial nerves count as PNS)."],
+[149, "12", "Gray matter contains all of the following except:", ["Axon terminals and synapses", "Cell bodies", "Myelinated axons", "Dendrites"], 2, "Myelinated axons make up white matter."],
+[150, "12", "White matter is made of:", ["Dendrites", "Myelinated axons", "Synapses", "Cell bodies"], 1, "Myelin makes it white."],
+[151, "12", "This part of the neuron is the reception region and carries signals toward the cell body (afferent).", ["Terminal bulb", "Axon", "Axon hillock", "Dendrite"], 3, "Dendrites receive."],
+[152, "12", "This part of the neuron is the secretory region and carries signals away (efferent).", ["Soma", "Nucleus", "Dendrite", "Axon"], 3, "Axons conduct away from the soma."],
+[153, "12", "This is the cell body of a neuron.", ["Axon hillock", "Soma", "Dendrite", "Synapse"], 1, "Soma = cell body."],
+[154, "12", "This neuron has one process and is typical of sensory neurons in PNS ganglia.", ["Unipolar", "Bipolar", "Anaxonic", "Multipolar"], 0, "Unipolar (pseudounipolar) = sensory."],
+[155, "12", "This neuron has two processes and is found in the special senses.", ["Bipolar", "Unipolar", "Multipolar", "None of the above"], 0, "Bipolar neurons are in the retina, olfactory epithelium, etc."],
+[156, "12", "This neuron has more than two processes and is the most abundant in the CNS.", ["Unipolar", "Bipolar", "Satellite", "Multipolar"], 3, "Multipolar neurons dominate the CNS."],
+[157, "12", "Which ion is mostly inside the cell, balancing the negative proteins?", ["Cl-", "Ca2+", "Na+", "K+"], 3, "K+ lives inside; Na+ lives outside."],
+[158, "12", "When the membrane reaches -55 mV, this happens:", ["The cell hyperpolarizes", "Ca2+ leaves the cell", "K+ rushes into the cell", "Na+ rushes into the cell"], 3, "Voltage-gated Na+ channels open at threshold."],
+[159, "12", "The membrane dips to -90 mV after an action potential because:", ["Ca2+ floods in", "Na+ channels stay open", "K+ channels stay open longer", "The Na+/K+ pump stops"], 2, "Slow K+ channels overshoot rest."],
+[160, "12", "These channels return the membrane from -90 mV back to -70 mV.", ["Leakage channels", "Mechanically gated channels", "Ligand-gated channels", "Voltage-gated Na+ channels"], 0, "Leakage channels maintain the resting potential."],
+[161, "12", "The CNS is made of:", ["The brain only", "The brain and spinal cord", "Ganglia", "Cranial and spinal nerves"], 1, "CNS = brain + spinal cord, the control center."],
+[162, "12", "Sensory (afferent) fibers carry signals:", ["Into the CNS", "Only within the brain", "Between hemispheres", "Out to muscles and glands"], 0, "Afferent = arriving."],
+[163, "12", "Motor (efferent) fibers carry signals:", ["Out of the CNS to muscles and glands", "Into the CNS", "Only to the skin", "Only to the eye"], 0, "Efferent = exiting."],
+[164, "12", "The somatic motor division is voluntary and goes to:", ["Smooth muscle", "Skeletal muscle", "Glands", "Cardiac muscle"], 1, "Somatic motor = skeletal muscle."],
+[165, "12", "The autonomic (visceral) motor division goes to all of the following except:", ["Glands", "Cardiac muscle", "Smooth muscle", "Skeletal muscle"], 3, "ANS targets cardiac muscle, smooth muscle and glands."],
+[166, "12", "This division mobilizes the body during activity.", ["Sympathetic", "Somatic sensory", "Parasympathetic", "Enteric"], 0, "Sympathetic = fight or flight."],
+[167, "12", "This division conserves energy and does housekeeping at rest.", ["Visceral sensory", "Parasympathetic", "Sympathetic", "Somatic motor"], 1, "Parasympathetic = rest and digest."],
+[168, "12", "Touch on the skin is carried by this division.", ["Somatic sensory", "Sympathetic motor", "Parasympathetic motor", "Visceral sensory"], 0, "Skin = somatic sensory."],
+[169, "12", "A feeling of fullness in the stomach is carried by this division.", ["Sympathetic motor", "Somatic sensory", "Visceral sensory", "Somatic motor"], 2, "Stomach = visceral sensory."],
+[170, "12", "Speeding up the heart is an example of this division.", ["Sympathetic motor", "Somatic motor", "Parasympathetic motor", "Visceral sensory"], 0, "Heart rate increase = sympathetic motor."],
+[171, "12", "Emptying the bladder is an example of this division.", ["Visceral sensory", "Sympathetic motor", "Somatic sensory", "Parasympathetic motor"], 3, "Bladder emptying = parasympathetic motor."],
+[172, "12", "The ventral horn of the spinal cord contains ___ motor neurons; the lateral horn contains ___ neurons.", ["Sensory; somatic", "Sensory; sensory", "Autonomic; somatic", "Somatic; autonomic"], 3, "Ventral horn = somatic motor; lateral horn = autonomic."],
+[173, "12", "These ganglia receive sensation.", ["Basal nuclei", "Dorsal root and cranial ganglia", "Autonomic ganglia", "Terminal ganglia"], 1, "Dorsal root ganglia contain sensory cell bodies."],
+[174, "12", "Which part of the nervous system handles perception and processing?", ["Spinal cord", "Ganglia", "Enteric nervous system", "Brain"], 3, "The brain perceives and processes."],
+[175, "12", "These channels open in response to touch or pressure.", ["Leakage channels", "Ligand-gated channels", "Voltage-gated channels", "Mechanically gated channels"], 3, "Mechanically gated = physical deformation."],
+[176, "12", "These channels open when a molecule binds an ionotropic receptor.", ["Voltage-gated channels", "Ligand-gated channels", "Mechanically gated channels", "Leakage channels"], 1, "Ligand = binding molecule."],
+[177, "12", "These channels open randomly and maintain the resting potential.", ["Leakage channels", "Voltage-gated channels", "Ligand-gated channels", "Mechanically gated channels"], 0, "Leakage channels are always somewhat open."],
+[178, "12", "The \"bump\" of the action potential is produced by:", ["Voltage-gated channels", "Leakage channels", "Mechanically gated channels", "Ligand-gated channels"], 0, "Voltage-gated Na+ and K+ channels make the spike."],
+[179, "12", "Membrane permeability is set by:", ["Myelin only", "The nucleus", "Ribosomes", "The phospholipid bilayer and its protein channels"], 3, "Proteins channels in the bilayer control what crosses."],
+[180, "13", "A cerebrovascular accident (stroke) happens when:", ["CSF builds up in the ventricles", "A protein damages the basal nuclei", "Blocked circulation kills brain tissue", "Dopamine neurons die"], 2, "A CVA (stroke) can cause hemiplegia and sensory and speech deficits."],
+[181, "13", "A transient ischemic attack (TIA) is:", ["Excess CSF", "A permanent bleed", "Temporary, reversible ischemia", "A type of seizure"], 2, "TIA = a temporary mini-stroke."],
+[182, "13", "Which type of stroke is more deadly?", ["Hemorrhagic", "They are equal", "TIA", "Ischemic"], 0, "Hemorrhagic strokes are more deadly."],
+[183, "13", "In the stroke warning signs FAST, the letters stand for:", ["Focus, Alert, Sleep, Talk", "Fever, Ache, Sweat, Tremor", "Face, Ankle, Sight, Touch", "Face, Arm, Speech, Time"], 3, "FAST = Face, Arm, Speech, Time."],
+[184, "13", "This disease causes dementia.", ["Parkinson's disease", "Epilepsy", "Hydrocephalus", "Alzheimer's disease"], 3, "Alzheimer's = dementia."],
+[185, "13", "Parkinson's disease is a loss of dopamine-releasing neurons in the:", ["Cerebellum", "Thalamus", "Substantia nigra of the midbrain", "Medulla"], 2, "Substantia nigra (midbrain) dopamine neurons."],
+[186, "13", "This fatal hereditary disease is caused by the huntingtin protein damaging the basal nuclei and cortex.", ["Huntington's disease", "Multiple sclerosis", "Alzheimer's disease", "Parkinson's disease"], 0, "Huntington's = hereditary, huntingtin protein."],
+[187, "13", "Epilepsy is characterized by:", ["Seizures", "Loss of dopamine", "Excess CSF", "Dementia"], 0, "Epilepsy = seizures."],
+[188, "13", "Too much CSF in the ventricles is called:", ["Hydrocephalus", "Cerebral edema", "Contusion", "Concussion"], 0, "Hydro-cephalus = water on the brain."],
+[189, "13", "The spinal cord runs from the foramen magnum to the conus medullaris at about:", ["L1-L2", "C7", "T12", "S2-S4"], 0, "The cord ends at L1-L2."],
+[190, "13", "The spinal cord is protected by all of the following except:", ["The basal nuclei", "Bone", "Meninges", "Epidural fat", "CSF"], 0, "Bone, meninges, CSF, epidural fat and veins protect the cord."],
+[191, "13", "In the spinal cord, CSF is found in the:", ["Epidural space", "Subarachnoid space", "Central sulcus", "Dural sinus"], 1, "CSF fills the subarachnoid space."],
+[192, "13", "These extensions of pia mater anchor the spinal cord to the dura.", ["Arachnoid granulations", "Filum terminale", "Denticulate ligaments", "Cauda equina"], 2, "Denticulate ligaments: pia to dura."],
+[193, "13", "This strand of pia runs from the conus medullaris to the coccyx.", ["Filum terminale", "Linea alba", "Denticulate ligament", "Cauda equina"], 0, "Filum terminale anchors the inferior cord."],
+[194, "13", "The nervous system develops from this germ layer.", ["Endoderm", "Ectoderm", "Mesoderm", "All of the above"], 1, "Ectoderm, then neuroectoderm, neural plate, groove, tube."],
+[195, "13", "Ectoderm forms all of the following except:", ["The neural tube", "The integument (skin)", "The lining of the gut", "Nervous tissue"], 2, "Per the notes, ectoderm forms nervous tissue, integument and lining tissue; gut lining is endoderm."],
+[196, "13", "The order of neural tube formation is:", ["Mesoderm, neural crest, plate, tube", "Endoderm, groove, plate, tube", "Ectoderm, neural plate, neural groove, neural tube", "Neural tube, groove, plate, ectoderm"], 2, "Plate folds into a groove, then closes as a tube."],
+[197, "13", "The neural crest gives rise to the:", ["PNS", "Cerebrum", "Ventricles", "Spinal cord"], 0, "Neural crest cells form much of the PNS."],
+[198, "13", "Which of the following is not a primary brain vesicle?", ["Mesencephalon", "Rhombencephalon", "Telencephalon", "Prosencephalon"], 2, "The telencephalon is a secondary vesicle."],
+[199, "13", "The telencephalon becomes the:", ["Cerebrum", "Pons and cerebellum", "Thalamus and hypothalamus", "Medulla"], 0, "Telencephalon = cerebrum."],
+[200, "13", "The diencephalon becomes the:", ["Thalamus, hypothalamus and epithalamus", "Cerebrum", "Pons and cerebellum", "Medulla"], 0, "Diencephalon keeps its name in the adult."],
+[201, "13", "The metencephalon becomes the:", ["Pons and cerebellum", "Cerebrum", "Medulla", "Midbrain"], 0, "Metencephalon = pons + cerebellum."],
+[202, "13", "The myelencephalon becomes the:", ["Pons", "Thalamus", "Cerebellum", "Medulla oblongata"], 3, "Myelencephalon = medulla."],
+[203, "13", "The ventricles of the brain are:", ["The leftover space of the neural tube", "Bundles of axons", "Blood vessels", "Gyri"], 0, "The neural tube cavity becomes the ventricles."],
+[204, "13", "Which of the following is not one of the four adult brain regions?", ["Spinal cord", "Cerebrum", "Diencephalon", "Brainstem", "Cerebellum"], 0, "The four regions are cerebrum, diencephalon, brainstem and cerebellum."],
+[205, "13", "A ridge on the surface of the cerebrum is a:", ["Sulcus", "Ventricle", "Gyrus", "Fissure"], 2, "Gyrus = ridge."],
+[206, "13", "A shallow groove on the cerebrum is a ___, while a deep groove is a ___.", ["Fissure; gyrus", "Fissure; sulcus", "Gyrus; sulcus", "Sulcus; fissure"], 3, "Sulcus = shallow, fissure = deep."],
+[207, "13", "This lobe lies deep to the temporal lobe.", ["Occipital", "Insula", "Frontal", "Parietal"], 1, "The insula is hidden deep to the temporal lobe."],
+[208, "13", "Which of the following is not a lobe of the cerebrum?", ["Thalamus", "Parietal", "Frontal", "Occipital", "Insula"], 0, "The five lobes: frontal, parietal, temporal, occipital and insula."],
+[209, "13", "The diencephalon encloses this ventricle.", ["Lateral ventricles", "Fourth ventricle", "Central canal", "Third ventricle"], 3, "Diencephalon surrounds the third ventricle."],
+[210, "13", "All sensory input passes through the thalamus except:", ["Smell", "Hearing", "Vision", "Touch"], 0, "Olfaction bypasses the thalamus."],
+[211, "13", "This structure is 80% of the diencephalon and is the gateway to the cerebral cortex.", ["Hypothalamus", "Pineal gland", "Thalamus", "Epithalamus"], 2, "The thalamus is the \"international airport\" relay to the cortex."],
+[212, "13", "This is the most dorsal part of the diencephalon and forms the roof of the third ventricle.", ["Thalamus", "Mammillary bodies", "Epithalamus", "Hypothalamus"], 2, "Epithalamus = roof."],
+[213, "13", "The pineal gland secretes this hormone, which regulates the sleep-wake cycle.", ["Renin", "Dopamine", "Melatonin", "Epinephrine"], 2, "Pineal gland (epithalamus) = melatonin."],
+[214, "13", "The habenula connects:", ["The cerebellum to the pons", "The pituitary to the hypothalamus", "The limbic system to the midbrain", "The two hemispheres"], 2, "The habenula links the limbic system and midbrain."],
+[215, "13", "The hypothalamus is located:", ["Just inferior to the thalamus", "In the brainstem", "In the occipital lobe", "Superior to the thalamus"], 0, "Hypo = below the thalamus."],
+[216, "13", "These paired anterior nuclei of the hypothalamus are olfactory relay stations.", ["Basal nuclei", "Mammillary bodies", "Pineal gland", "Habenula"], 1, "Mammillary bodies relay smell."],
+[217, "13", "This stalk connects the hypothalamus to the pituitary gland.", ["Filum terminale", "Infundibulum", "Corpus callosum", "Habenula"], 1, "Infundibulum = pituitary stalk."],
+[218, "13", "This structure is the main visceral control center of the body and is vital to homeostasis.", ["Thalamus", "Hypothalamus", "Pons", "Cerebellum"], 1, "The hypothalamus controls autonomic function."],
+[219, "13", "The hypothalamus regulates all of the following except:", ["Hunger and thirst", "Water balance", "Sleep cycles", "Fine voluntary movement of the fingers", "Body temperature"], 3, "Fine voluntary movement comes from the motor cortex."],
+[220, "13", "The hypothalamus is called the heart of this system and initiates the physical expression of emotion.", ["Somatic system", "Pyramidal system", "Limbic system", "Vestibular system"], 2, "Heart of the limbic system, acting through the ANS."],
+[221, "13", "The hypothalamus works mainly through:", ["The ANS and the pituitary gland", "Skeletal muscle", "The corpus callosum", "The cerebellum"], 0, "It controls the body via the ANS and pituitary."],
+[222, "13", "These fibers connect areas within the same hemisphere.", ["Association fibers", "Commissural fibers", "Pyramidal tracts", "Projection fibers"], 0, "Association fibers run horizontally within a hemisphere."],
+[223, "13", "These fibers run vertically between the cortex and the lower CNS and include the pyramidal tracts.", ["Commissural fibers", "Projection fibers", "Association fibers", "Gap junctions"], 1, "Projection fibers project up and down."],
+[224, "13", "Commissures connect:", ["Corresponding gray areas of the two hemispheres", "The cortex to the spinal cord", "The cerebellum to the pons", "Areas within one hemisphere"], 0, "Commissures cross between hemispheres horizontally."],
+[225, "13", "This is the largest commissure, superior to the lateral ventricles deep in the longitudinal fissure.", ["Fornix", "Corpus callosum", "Pons", "Infundibulum"], 1, "Corpus callosum = communication between hemispheres."],
+[226, "13", "The basal nuclei are made of:", ["Caudate, putamen and globus pallidus", "Pons, medulla and midbrain", "Mammillary bodies only", "Thalamus, hypothalamus and epithalamus"], 0, "Caudate + putamen + globus pallidus."],
+[227, "13", "The caudate and putamen together are called the:", ["Habenula", "Insula", "Striatum", "Corpus callosum"], 2, "Striatum = striped."],
+[228, "13", "The basal nuclei:", ["Secrete melatonin", "Compare cortical processing with stimuli to regulate movement", "Interpret vision", "Control breathing"], 1, "They process movement together with the cortex and thalamus."],
+[229, "13", "This is the uppermost part of the brainstem.", ["Medulla", "Cerebellum", "Pons", "Midbrain"], 3, "Midbrain, then pons, then medulla."],
+[230, "13", "This ventral bulge of the brainstem connects the cerebrum and cerebellum.", ["Midbrain", "Pons", "Medulla", "Thalamus"], 1, "Pons = bridge."],
+[231, "13", "Decussation (crossing over) of the pyramidal tracts happens in the:", ["Midbrain", "Thalamus", "Medulla oblongata", "Pons"], 2, "The pyramids cross in the medulla."],
+[232, "13", "Autonomic centers for heart rate, breathing, vomiting, swallowing and coughing are in the:", ["Cerebellum", "Medulla oblongata", "Thalamus", "Occipital lobe"], 1, "The medulla holds vital reflex centers."],
+[233, "13", "The brainstem gives rise to how many of the 12 pairs of cranial nerves?", ["10", "12", "8", "2"], 0, "10 of the 12 cranial nerve pairs."],
+[234, "13", "The medulla joins the spinal cord at the:", ["Sella turcica", "Conus medullaris", "Intervertebral foramen", "Foramen magnum"], 3, "Medulla meets the cord at the foramen magnum."],
+[235, "13", "The fourth ventricle sits by the:", ["Thalamus", "Cerebrum", "Pineal gland", "Pons (and cerebellum)"], 3, "Fourth ventricle = pons/medulla region."],
+[236, "13", "This channel runs through the midbrain.", ["Central canal", "Lateral ventricle", "Cerebral aqueduct", "Third ventricle"], 2, "The cerebral aqueduct passes through the midbrain."],
+[237, "13", "The cerebellum uses information from these receptors to coordinate movement.", ["Chemoreceptors", "Nociceptors", "Photoreceptors", "Proprioceptors"], 3, "Proprioceptors report body position."],
+[238, "13", "In motor coordination, the cerebellum:", ["Gathers proprioceptive info and relays the best coordination plan back to the cortex", "Sends the original intent to move", "Secretes dopamine", "Directly contracts skeletal muscle"], 0, "Frontal cortex sends intent; cerebellum refines; plan goes back to cortex."],
+[239, "13", "How many pairs of spinal nerves are there?", ["10", "33", "31", "12"], 2, "31 pairs, all part of the PNS."],
+[240, "13", "The ventral root of a spinal nerve is ___ and the dorsal root is ___.", ["Sensory; motor", "Motor; motor", "Sensory; sensory", "Motor; sensory"], 3, "Ventral = motor, dorsal = sensory."],
+[241, "13", "The fused spinal nerve roots exit the vertebral column through the:", ["Foramen magnum", "Intervertebral foramen", "Cerebral aqueduct", "Central canal"], 1, "Spinal nerves exit at the intervertebral foramina."],
+[242, "13", "The collection of nerve roots at the inferior end of the vertebral canal is the:", ["Conus medullaris", "Filum terminale", "Cauda equina", "Denticulate ligament"], 2, "Cauda equina = horse's tail."],
+[243, "13", "Loss of sensation after a spinal cord injury is called:", ["Paraplegia", "Paresthesia", "Paralysis", "Contusion"], 1, "Paresthesia = sensory loss; paralysis = motor loss."],
+[244, "13", "A total loss of function below a cut in the spinal cord is a:", ["TIA", "Hydrocephalus", "Concussion", "Transection"], 3, "Transection = cord cut across."],
+[245, "13", "Paraplegia results from injury between:", ["T1 and L1", "C1 and C7", "The skull and C1", "S2 and S4"], 0, "Paraplegia = T1-L1; quadriplegia = cervical."],
+[246, "13", "Quadriplegia results from injury in the:", ["Cervical region", "Thoracic region", "Lumbar region", "Sacral region"], 0, "Cervical injury affects all four limbs."],
+[247, "13", "A temporary alteration in brain function after head injury is a:", ["Transection", "Contusion", "Concussion", "Hydrocephalus"], 2, "Concussion = temporary; contusion = permanent damage."],
+[248, "13", "Permanent brain damage from head trauma is a:", ["TIA", "Contusion", "Seizure", "Concussion"], 1, "Contusion = bruising with permanent damage."],
+[249, "13", "Subdural or subarachnoid hemorrhage is dangerous because:", ["It only causes headaches", "It lowers blood pressure", "It stops CSF production", "It raises intracranial pressure and can force the brainstem through the foramen magnum"], 3, "Herniation of the brainstem causes death."],
+[250, "13", "Swelling of the brain after traumatic head injury is:", ["Hydrocephalus", "Atrophy", "Cerebral edema", "Concussion"], 2, "Cerebral edema = swelling."],
+[251, "13", "Which of the following is not listed as a degenerative brain disease?", ["Multiple sclerosis", "Alzheimer's", "Parkinson's", "Huntington's", "Stroke"], 4, "Stroke is a vascular cause (blocked vessel or bleeding), not degenerative."],
+[252, "13", "This association area provides the emotional impact that helps establish memories (with the prefrontal area).", ["Posterior association area", "Visual association area", "Auditory association area", "Limbic association area"], 3, "The limbic association area adds emotion to memory."],
+[253, "13", "This large association area spans the temporal, parietal and occipital lobes and recognizes patterns and faces and localizes us in space.", ["Primary motor cortex", "Prefrontal cortex", "Posterior association area", "Limbic association area"], 2, "Posterior association area."],
+[254, "13", "Wernicke's area is responsible for:", ["Understanding written and spoken language", "Balance", "The act of speaking", "Vision"], 0, "Wernicke's = comprehension."],
+[255, "13", "Broca's area, in the frontal lobe, is responsible for:", ["Hearing pitch", "Understanding language", "Smell", "The act of speaking"], 3, "Broca's = speech production."],
+[256, "13", "Multimodal association areas:", ["Control breathing", "Only receive vision", "Are in the brainstem", "Make up most of the cortex and take input from multiple sensory areas"], 3, "They give meaning to information, store memory and decide on action."],
+[257, "13", "Put this pathway in order: sensory receptors, ___, sensory association cortex, multimodal association cortex, ___.", ["Premotor cortex; sensory cortex", "Thalamus; cerebellum", "Sensory cortex; premotor cortex", "Spinal cord; muscle"], 2, "Receptors, primary sensory cortex, sensory association, multimodal association, premotor cortex."],
+[258, "13", "The prefrontal (anterior) association cortex is responsible for all of the following except:", ["Personality", "Balance and equilibrium", "Judgment and impulse control", "Intellect and cognition"], 1, "Balance is the vestibular cortex."],
+[259, "13", "Damage to the prefrontal association cortex can cause agnosia, which means:", ["Loss of speech", "Paralysis", "Loss of smell", "\"Not knowing\""], 3, "Agnosia = not knowing; contralateral neglect can also occur."],
+[260, "13", "The prefrontal cortex is the last area of the brain to mature and is still immature in most teens.", ["True", "False"], 0, "It develops slowly and depends on social feedback."],
+[261, "13", "The primary visual cortex is located at the:", ["Superior margin of the temporal lobe", "Insula", "Extreme posterior tip of the occipital lobe", "Postcentral gyrus"], 2, "Primary visual cortex receives info from the retinas."],
+[262, "13", "This area surrounds the primary visual cortex and interprets visual stimuli.", ["Gustatory cortex", "Auditory association area", "Visual association area", "Vestibular cortex"], 2, "Visual association area."],
+[263, "13", "The primary auditory cortex interprets pitch, volume and location and is located in the:", ["Superior margin of the temporal lobes", "Precentral gyrus", "Insula", "Occipital lobe"], 0, "Primary auditory cortex sits on the superior temporal lobe."],
+[264, "13", "The auditory association area lies ___ to the primary auditory cortex.", ["Medial", "Posterior", "Inferior", "Anterior"], 1, "It interprets different types of sounds."],
+[265, "13", "The olfactory cortex is located:", ["In the occipital lobe", "In the cerebellum", "Deep, in the medial temporal lobes", "In the postcentral gyrus"], 2, "Olfactory cortex = medial temporal lobe."],
+[266, "13", "The gustatory (taste) cortex is located in the:", ["Insula", "Medulla", "Frontal lobe", "Occipital lobe"], 0, "Taste = insula."],
+[267, "13", "The visceral sensory area is located:", ["In the cerebellum", "Posterior to the gustatory cortex", "In the precentral gyrus", "In the occipital lobe"], 1, "It perceives visceral sensations."],
+[268, "13", "The vestibular cortex, responsible for awareness of balance, is thought to be in the:", ["Occipital lobe", "Posterior insula", "Thalamus", "Frontal lobe"], 1, "Vestibular cortex = posterior insula."],
+[269, "13", "This fissure separates the two cerebral hemispheres.", ["Lateral sulcus", "Central sulcus", "Longitudinal fissure", "Transverse cerebral fissure"], 2, "Longitudinal fissure runs front to back."],
+[270, "13", "This fissure separates the cerebrum and cerebellum.", ["Parieto-occipital sulcus", "Transverse cerebral fissure", "Longitudinal fissure", "Central sulcus"], 1, "Transverse cerebral fissure."],
+[271, "13", "The central sulcus separates the:", ["Temporal and occipital lobes", "Two hemispheres", "Frontal and parietal lobes", "Cerebrum and cerebellum"], 2, "Precentral gyrus (frontal) in front, postcentral gyrus (parietal) behind."],
+[272, "13", "The precentral gyrus belongs to the ___ lobe and is ___ to the central sulcus.", ["Frontal; anterior", "Parietal; posterior", "Frontal; posterior", "Parietal; anterior"], 0, "Precentral = frontal, anterior."],
+[273, "13", "The postcentral gyrus belongs to the ___ lobe.", ["Occipital", "Parietal", "Temporal", "Frontal"], 1, "Postcentral gyrus = parietal, posterior to the sulcus."],
+[274, "13", "Which of the following is not one of the three types of functional areas of the cerebral cortex?", ["Reflex areas", "Association areas", "Sensory areas", "Motor areas"], 0, "Motor = voluntary movement; sensory = conscious awareness; association = integrate."],
+[275, "13", "Conscious behavior involves the entire cortex; no functional area acts entirely alone.", ["True", "False"], 0, "Stated directly in the notes."],
+[276, "13", "The large pyramidal cells of the precentral gyri send long axons that form the:", ["Corpus callosum", "Pyramidal (corticospinal) tracts", "Optic tracts", "Cauda equina"], 1, "These tracts give conscious control of precise, skilled voluntary movement."],
+[277, "13", "Motor homunculi are:", ["Small brain tumors", "Clusters of glial cells", "Parts of the cerebellum", "Upside-down caricatures showing the motor innervation of body regions"], 3, "The homunculus maps body regions on the motor cortex."],
+[278, "13", "The primary somatosensory cortex receives sensory information from the skin, skeletal muscles and joints and is located in the:", ["Precentral gyrus", "Occipital lobe", "Postcentral gyrus", "Insula"], 2, "It performs spatial discrimination and locates stimuli."],
+[279, "13", "This area integrates sensory input so you understand the object being felt, and lies posterior to the primary somatosensory cortex.", ["Primary motor cortex", "Somatosensory association cortex", "Broca's area", "Visual association area"], 1, "Somatosensory association cortex."],
+[280, "13", "The meninges, from outermost to innermost, are:", ["Pia mater, arachnoid mater, dura mater", "Arachnoid mater, dura mater, pia mater", "Dura mater, pia mater, arachnoid mater", "Dura mater, arachnoid mater, pia mater"], 3, "Dura against the cranium, arachnoid in the middle, pia on the brain."],
+[281, "13", "This middle meningeal layer looks like spider webs.", ["Arachnoid mater", "Pia mater", "Epineurium", "Dura mater"], 0, "Arachnoid = spider-like."],
+[282, "13", "This innermost meningeal layer touches the brain surface.", ["Dura mater", "Endomysium", "Pia mater", "Arachnoid mater"], 2, "Pia = gentle, on the brain."],
+[283, "13", "This meningeal layer has nerve endings and can feel pain.", ["Pia mater", "The brain tissue itself", "Dura mater", "Arachnoid mater"], 2, "The CNS has no pain endings; the dura does."],
+[284, "13", "The brain tissue (CNS) itself has no pain nerve endings.", ["True", "False"], 0, "The notes: the CNS has no nerve endings; the dura is the layer that feels pain."],
+[285, "13", "The meninges do all of the following except:", ["Produce CSF", "Form partitions in the skull", "Protect blood vessels and enclose venous sinuses", "Cover and protect the CNS", "Contain CSF"], 0, "CSF is produced by the choroid plexus."],
+[286, "13", "The brain is protected by all of the following except:", ["The cauda equina", "The skull", "The blood-brain barrier", "CSF", "The meninges"], 0, "Skull, meninges, CSF and BBB protect the brain."],
+[287, "13", "CSF is produced by the:", ["Arachnoid granulations", "Dural sinuses", "Pineal gland", "Choroid plexus in the four ventricles"], 3, "Choroid plexus makes CSF."],
+[288, "13", "CSF leaves the ventricles and enters the subarachnoid space through the:", ["Median and lateral apertures", "Foramen magnum", "Intervertebral foramina", "Central sulcus"], 0, "Apertures of the fourth ventricle."],
+[289, "13", "CSF is reabsorbed into the blood at the:", ["Mammillary bodies", "Choroid plexus", "Arachnoid granulations (villi) into the dural sinuses", "Central canal"], 2, "Arachnoid villi poke into the dural sinus so CSF drains to the blood."],
+[290, "13", "The two main arteries supplying the brain are the:", ["Vertebral (posterior) and carotid (anterior and middle)", "Jugular and vertebral", "Femoral and carotid", "Basilar and aorta"], 0, "Vertebral = posterior; carotid = anterior and middle."],
+[291, "13", "The carotid arteries form this ring at the base of the brain.", ["Choroid plexus", "Basal nuclei", "Circle of Willis", "Dural sinus"], 2, "Circle of Willis."],
+[292, "13", "The Circle of Willis supplies all of the following except:", ["Medulla oblongata", "Anterior cerebral cortex", "Middle cerebral cortex", "Diencephalon"], 0, "The medulla is supplied by the vertebral arteries."],
+[293, "13", "The vertebral arteries come up from the spine, above the atlas, and join to form the:", ["Superior sagittal sinus", "Carotid artery", "Circle of Willis", "Basilar artery"], 3, "Two vertebrals unite as the basilar artery."],
+[294, "13", "The vertebral arteries supply all of the following except:", ["Medulla oblongata", "Posterior cerebral cortex", "Anterior cerebral cortex", "Pons"], 2, "Vertebral arteries supply posterior cortex, part of midbrain, pons and medulla."],
+[295, "13", "Instead of ordinary veins, the CNS drains through:", ["Lymph nodes", "Sinuses", "Arteries", "Ventricles"], 1, "Notes: no veins, sinuses in the CNS."],
+[296, "14", "The PNS includes all neural structures outside the brain and spinal cord, including all of the following except:", ["The thalamus", "Sensory receptors", "Peripheral nerves and their ganglia", "Efferent motor endings"], 0, "The thalamus is part of the CNS."],
+[297, "14", "Sensory receptors are specialized to respond to:", ["Changes in their environment (stimuli)", "Commands from the cortex", "Only light", "Only hormones"], 0, "Stimuli = changes in environment."],
+[298, "14", "Sensory receptors are classified by all of the following except:", ["Their body location", "The type of stimulus they detect", "Their color", "Their structural complexity"], 2, "Three ways: stimulus type, location, structure."],
+[299, "14", "These receptors respond to touch, pressure (including blood pressure), vibration and stretch.", ["Photoreceptors", "Chemoreceptors", "Mechanoreceptors", "Thermoreceptors"], 2, "Mechanical force = mechanoreceptors."],
+[300, "14", "These receptors respond to temperature changes.", ["Photoreceptors", "Mechanoreceptors", "Thermoreceptors", "Nociceptors"], 2, "Thermo = heat."],
+[301, "14", "These receptors in the retina respond to light.", ["Proprioceptors", "Mechanoreceptors", "Photoreceptors", "Chemoreceptors"], 2, "Photo = light."],
+[302, "14", "These receptors respond to chemicals in solution, such as molecules smelled or tasted.", ["Thermoreceptors", "Photoreceptors", "Proprioceptors", "Chemoreceptors"], 3, "They also sense changes in blood or interstitial fluid chemistry."],
+[303, "14", "These receptors respond to potentially damaging stimuli that result in pain.", ["Thermoreceptors", "Photoreceptors", "Nociceptors", "Proprioceptors"], 2, "Noci = harm."],
+[304, "14", "These receptors respond to stimuli outside the body and are mostly at or near the body surface.", ["Exteroceptors", "Proprioceptors", "Baroreceptors", "Interoceptors"], 0, "Extero = outside."],
+[305, "14", "These receptors respond to stimuli inside the body, such as from the internal viscera and blood vessels.", ["Photoreceptors", "Interoceptors", "Exteroceptors", "Proprioceptors"], 1, "Intero = within."],
+[306, "14", "Proprioceptors are found in all of the following except:", ["The retina", "Joints and ligaments", "Tendons", "Skeletal muscles"], 0, "Proprioceptors sit in muscles, tendons, joints, ligaments and CT coverings of bone and muscle."],
+[307, "14", "Which of the three levels of sensory integration is processing in ascending pathways?", ["Effector level", "Perceptual level", "Receptor level", "Circuit level"], 3, "Receptor = reception; circuit = ascending pathways; perceptual = cortex."],
+[308, "14", "Processing of sensation in the cerebral cortex happens at the:", ["Spinal level", "Perceptual level", "Circuit level", "Receptor level"], 1, "Perceptual level = cortical sensory areas."],
+[309, "14", "Per the notes, the receptor level is ___ and the circuit level is in the ___.", ["In the thalamus; skin", "Central; PNS", "In the cortex; spinal cord", "Peripheral; CNS"], 3, "Receptor level is peripheral; circuit is CNS."],
+[310, "14", "This is the major descending tract that controls skeletal muscle movement.", ["Optic tract", "Corpus callosum", "Spinothalamic tract", "Corticospinal tract"], 3, "Corticospinal (pyramidal) tract."],
+[311, "14", "The upper motor neuron of the corticospinal tract has its cell body in the:", ["Cerebellum", "Primary motor cortex of the frontal lobe", "Dorsal root ganglion", "Ventral horn of the spinal cord"], 1, "UMN = brain; LMN = ventral horn."],
+[312, "14", "The lower motor neuron of the corticospinal tract has its cell body in the:", ["Thalamus", "Dorsal horn", "Primary motor cortex", "Ventral horn of the spinal cord"], 3, "The LMN projects to skeletal muscle in the periphery."],
+[313, "14", "In the notes' analogy, the lower motor neuron is \"the gas.\" If the upper motor neuron is damaged, reflexes:", ["Decrease", "Disappear completely", "Increase", "Stay the same"], 2, "UMN damage = more gas = hyperreflexia."],
+[314, "14", "If the lower motor neuron is damaged, reflexes:", ["Decrease", "Become faster", "Increase", "Are unaffected"], 0, "LMN damage = no gas = reduced reflexes."],
+[315, "14", "Someone with wildly slow reflexes most likely has damage to the:", ["Ventral horn", "Primary motor cortex", "Corpus callosum", "Occipital lobe"], 0, "Ventral horn = lower motor neuron."],
+[316, "14", "Motor signals go down the spinal cord; sensory signals go up.", ["True", "False"], 0, "Motor descends; sensory ascends."],
+[317, "14", "A nerve is a cordlike organ that is part of the:", ["Central nervous system", "Peripheral nervous system", "Enteric system only", "Cerebrum"], 1, "A nerve's structure is similar to a muscle's."],
+[318, "14", "Each axon in a nerve is surrounded by loose connective tissue called:", ["Perineurium", "Endoneurium", "Epineurium", "Endomysium"], 1, "Endo = around each axon."],
+[319, "14", "This layer binds groups of nerve fibers into fascicles.", ["Epineurium", "Perineurium", "Endoneurium", "Pia mater"], 1, "Peri = around fascicles."],
+[320, "14", "This layer encloses all the fascicles to form the nerve.", ["Epineurium", "Dura mater", "Perineurium", "Endoneurium"], 0, "Epi = outer layer of the whole nerve."],
+[321, "14", "Nerves containing both sensory and motor fibers are:", ["Mixed nerves", "Sensory nerves", "Tracts", "Motor nerves"], 0, "Most spinal nerves are mixed."],
+[322, "14", "So-called pure motor nerves also carry proprioceptive sensory signals back to the CNS from the muscles, joints and tendons they serve.", ["True", "False"], 0, "Per the notes."],
+[323, "14", "A rapid, predictable motor response that is unlearned, unpremeditated and involuntary is a(n):", ["Voluntary movement", "Inborn (intrinsic) reflex", "Learned (acquired) reflex", "Perception"], 1, "Inborn reflexes are built into our neural anatomy."],
+[324, "14", "A reflex that results from practice and repetition is a(n):", ["Stretch reflex", "Inborn reflex", "Visceral reflex", "Learned (acquired) reflex"], 3, "Learned = acquired."],
+[325, "14", "Inborn reflexes are not learned, but they can be altered.", ["True", "False"], 0, "Per the notes."],
+[326, "14", "Which is the correct order of the reflex arc?", ["Sensory neuron, receptor, motor neuron, effector, integration center", "Receptor, sensory neuron, integration center, motor neuron, effector", "Effector, motor neuron, integration center, sensory neuron, receptor", "Receptor, motor neuron, integration center, sensory neuron, effector"], 1, "Five components in that order."],
+[327, "14", "In a reflex arc, this is the site where the stimulus acts.", ["Effector", "Motor neuron", "Integration center", "Receptor"], 3, "Receptor = site of stimulus action."],
+[328, "14", "The integration center of a reflex arc can be:", ["Monosynaptic (simple) or polysynaptic (complex)", "Only monosynaptic", "Only in the brain", "Only in the effector"], 0, "Simple = one synapse; complex = many."],
+[329, "14", "In a reflex arc, the muscle fiber or gland cell that responds is the:", ["Sensory neuron", "Integration center", "Effector", "Receptor"], 2, "Effector = responds to efferent impulses."],
+[330, "14", "Somatic reflexes activate:", ["Glands only", "Skeletal muscle", "Visceral effectors", "Cardiac muscle"], 1, "Somatic = skeletal muscle; autonomic = visceral effectors."],
+[331, "14", "Somatic reflexes mediated by the spinal cord are called:", ["Visceral reflexes", "Learned reflexes", "Cranial reflexes", "Spinal reflexes"], 3, "Spinal reflexes."],
+[332, "14", "Information about muscle length comes from:", ["Tendon organs", "Muscle spindles", "Merkel discs", "Free nerve endings"], 1, "Spindles = length."],
+[333, "14", "Information about muscle tension comes from:", ["Hair follicle receptors", "Photoreceptors", "Tendon organs", "Muscle spindles"], 2, "Tendon = tension."],
+[334, "14", "The stretch reflex:", ["Keeps a muscle at the length set by the brain", "Withdraws a limb from pain", "Relaxes a muscle under tension", "Controls the pupils"], 0, "It maintains muscle tone; adjusting is reflexive."],
+[335, "14", "The stretch reflex is most important in:", ["Large extensor muscles that keep upright posture", "The muscles of the eye", "The heart", "Smooth muscle of the gut"], 0, "Postural muscles depend on it."],
+[336, "14", "All stretch reflexes are:", ["Visceral", "Monosynaptic and ipsilateral, with reciprocal inhibition", "Polysynaptic and contralateral", "Polysynaptic with reciprocal activation"], 1, "The agonist contracts and the antagonist relaxes."],
+[337, "14", "Reciprocal inhibition means:", ["Both muscles relax", "The agonist is inhibited and the antagonist is activated", "Both muscles contract", "The agonist contracts and the antagonist relaxes"], 3, "Seen in the stretch reflex."],
+[338, "14", "In a tendon reflex, the muscle responds to tension by:", ["Contracting harder", "Relaxing and lengthening", "Locking in place", "Hyperpolarizing the brain"], 1, "It protects against tearing."],
+[339, "14", "Tendon reflexes are:", ["Monosynaptic and contralateral", "Visceral reflexes", "Monosynaptic with reciprocal inhibition", "Ipsilateral and polysynaptic, using reciprocal activation"], 3, "Agonist inhibited, antagonist activated."],
+[340, "14", "Tendon organs help do all of the following except:", ["Prevent tendons from tearing", "Prevent muscles from tearing", "Ensure smooth onset and end of contraction", "Keep a muscle at a set length"], 3, "Holding length is the job of muscle spindles and the stretch reflex."],
+[341, "14", "The flexor (withdrawal) reflex is started by:", ["Muscle stretch", "Light", "A painful stimulus", "Tension in a tendon"], 2, "It pulls the threatened body part away."],
+[342, "14", "The flexor reflex is part of the survival instinct and always occurs, but the brain can override or dampen it.", ["True", "False"], 0, "Per the notes."],
+[343, "14", "This reflex often accompanies the flexor reflex in weight-bearing limbs and helps maintain balance.", ["Plantar reflex", "Stretch reflex", "Crossed-extensor reflex", "Abdominal reflex"], 2, "Ipsilateral withdrawal plus contralateral extension."],
+[344, "14", "The crossed-extensor reflex consists of:", ["An ipsilateral withdrawal reflex and a contralateral extensor reflex", "Two stretch reflexes", "Only visceral responses", "A contralateral withdrawal and ipsilateral extension"], 0, "Step on a tack: that leg lifts, the other leg extends."],
+[345, "14", "Superficial reflexes are elicited by:", ["Painful heat only", "Cutaneous (skin) stimulation", "Tapping a tendon", "Bright light"], 1, "Superficial = skin."],
+[346, "14", "The plantar reflex is tested by:", ["Tapping the patellar tendon", "Drawing a blunt object down the lateral plantar surface of the foot", "Shining a light in the eye", "Stroking the abdomen"], 1, "Normal response: toes curl downward."],
+[347, "14", "In an adult, the big toe dorsiflexing and the other toes fanning out during the plantar reflex is called:", ["Babinski sign", "Abdominal reflex", "Crossed-extensor reflex", "Treppe"], 0, "Abnormal in adults, normal in a newborn."],
+[348, "14", "A Babinski sign is normal in a newborn.", ["True", "False"], 0, "Per the notes."],
+[349, "14", "In the abdominal reflex, stroking the lateral abdominal skin causes the umbilicus to:", ["Stay still", "Move away from the stimulus", "Move toward the stimulus", "Retract inward only"], 2, "Abdominal muscles contract toward the stimulus."],
+[350, "14", "Free (nonencapsulated) nerve endings respond mostly to:", ["Vibration only", "Light", "Sound", "Temperature and pain (some pressure)"], 3, "Itch also comes from free nerve endings."],
+[351, "14", "Itch comes from:", ["Tendon organs", "Muscle spindles", "Free nerve endings", "Photoreceptors"], 2, "Per the notes."],
+[352, "14", "Tactile (Merkel) discs, found at the base of the epidermis, sense:", ["Muscle length", "Temperature", "Pain", "Light touch and texture"], 3, "Merkel cells = light touch."],
+[353, "14", "Which of the following is not a nonencapsulated (free) nerve ending?", ["Free nerve ending in the skin", "Encapsulated mechanoreceptor", "Hair follicle receptor", "Tactile (Merkel) disc"], 1, "Hair follicle receptors and Merkel discs are listed with the free endings."],
+[354, "14", "In nonencapsulated nerve endings, the dendrites are:", ["Myelinated by oligodendrocytes", "Not wrapped in connective tissue", "Inside muscle spindles", "Wrapped in a connective tissue capsule"], 1, "Nonencapsulated = no capsule."],
+[355, "14", "Encapsulated nerve endings are virtually all:", ["Photoreceptors", "Mechanoreceptors", "Thermoreceptors", "Nociceptors"], 1, "One or more fiber terminals inside a CT capsule."],
+[356, "14", "Awareness of changes in the internal and external environment is:", ["Transduction", "Integration", "Sensation", "Perception"], 2, "Sensation = nerve endings being affected by stimuli."],
+[357, "14", "Conscious interpretation of stimuli, which dictates how we respond, is:", ["Perception", "Sensation", "Reflex", "Transduction"], 0, "Perception comes after sensation."],
+[358, "14", "The somatosensory system receives input from all of the following except:", ["Proprioceptors", "Exteroceptors", "Photoreceptors of the retina", "Interoceptors"], 2, "It sends these to the CNS for interpretation (parietal lobe)."],
+[359, "14", "Somatosensory processing in the cortex takes place in the ___ lobe.", ["Frontal", "Temporal", "Occipital", "Parietal"], 3, "Somatosensory = parietal."],
+[360, "14", "Conversion of a stimulus into the energy of a graded potential is called:", ["Transduction", "Summation", "Decussation", "Perception"], 0, "Transduction happens at the receptor level."],
+[361, "14", "For a sensation to occur at the receptor level, all of the following must happen except:", ["The stimulus must reach the thalamus first", "The stimulus must be inside the receptive field", "Stimulus energy must match the receptor's specificity", "Graded potentials in the first-order neuron must reach threshold"], 0, "Threshold opens voltage-gated Na+ channels so impulses travel to the CNS."],
+[362, "14", "At the circuit level, the second-order neuron synapses with the third-order neuron in the:", ["Medulla", "Dorsal root ganglion", "Thalamus", "Cerebellum"], 2, "Impulses then go to the right region of the cortex."],
+[363, "14", "At the perceptual level, the ability to identify a sensation depends on:", ["The type of glial cell", "The nature of the message", "The location of the target neurons in the sensory cortex", "The size of the action potential"], 2, "Where the signal lands, not what the signal is."],
+[364, "15", "The autonomic nervous system is the system of motor neurons that innervates all of the following except:", ["Smooth muscle", "Skeletal muscle", "Cardiac muscle", "Glands"], 1, "ANS targets smooth muscle, cardiac muscle and glands."],
+[365, "15", "\"Autonomic\" means the system:", ["Works independently, not under outside (voluntary) control", "Is part of the CNS only", "Is voluntary", "Only controls skeletal muscle"], 0, "Involuntary and autonomous."],
+[366, "15", "The sympathetic nervous system is active when:", ["We are excited or in emergency or threatening situations", "We are asleep", "We are resting and digesting", "We are eating"], 0, "Fight or flight."],
+[367, "15", "Another name for the sympathetic division is the:", ["Craniosacral division", "Thoracolumbar division", "Somatic division", "Enteric division"], 1, "Its fibers arise from T1-L2."],
+[368, "15", "Another name for the parasympathetic division is the:", ["Somatic division", "Thoracolumbar division", "Central division", "Craniosacral division"], 3, "Its fibers come from the brainstem and sacral cord."],
+[369, "15", "The parasympathetic division:", ["Mobilizes the body for emergencies", "Raises blood glucose", "Controls skeletal muscle", "Keeps body energy use as low as possible"], 3, "Rest and digest."],
+[370, "15", "Which activities does the parasympathetic division direct?", ["Sweating", "Running from danger", "Raising blood pressure", "Digesting food and eliminating feces and urine"], 3, "Rest and digest."],
+[371, "15", "During fight or flight, the sympathetic division shunts blood:", ["Away from the core, toward skeletal muscle", "Toward the digestive tract", "To the skin only", "It does not affect blood flow"], 0, "Sympathetic = away from the core; parasympathetic = toward the core."],
+[372, "15", "Which statement about the somatic nervous system is correct?", ["It is part of the CNS", "It regulates the heart and stomach", "It is involuntary", "It is voluntary and connects the brain to motor neurons in skeletal muscle"], 3, "Both ANS and somatic are parts of the PNS."],
+[373, "15", "Both the autonomic and the somatic nervous systems are parts of the PNS.", ["True", "False"], 0, "Per the comparison table in the notes."],
+[374, "15", "Sympathetic preganglionic fibers originate from spinal cord segments:", ["T1-L2", "L3-S1", "S2-S4", "C1-C8"], 0, "Thoracolumbar = T1 to L2."],
+[375, "15", "The sympathetic division has:", ["Equal-length fibers", "Long preganglionic and short postganglionic fibers", "No postganglionic fibers", "Short preganglionic and long postganglionic fibers"], 3, "Its ganglia sit close to the spinal cord."],
+[376, "15", "The parasympathetic division has:", ["No preganglionic fibers", "Short preganglionic and long postganglionic fibers", "Long preganglionic and short postganglionic fibers", "Equal-length fibers"], 2, "Its ganglia sit in or near the effector organs."],
+[377, "15", "Sympathetic ganglia are located:", ["In the skin", "In the walls of the effector organs", "Close to the spinal cord (sympathetic chain ganglia)", "In the brain"], 2, "Chain (trunk) ganglia sit beside the cord."],
+[378, "15", "Parasympathetic ganglia are called ___ and are located ___.", ["Terminal ganglia; close to or within the target organs", "Dorsal root ganglia; on the dorsal root", "Chain ganglia; next to the spinal cord", "Basal nuclei; in the cerebrum"], 0, "Terminal ganglia."],
+[379, "15", "Sympathetic preganglionic cell bodies are found in the:", ["Brainstem nuclei", "Ventral horn of the sacral cord", "Lateral gray columns of the thoracic and upper lumbar cord", "Dorsal root ganglia"], 2, "Lateral horn of T1-L2."],
+[380, "15", "Sympathetic preganglionic fibers exit the cord through the ventral root to the spinal nerve, then leave by a short branch called the:", ["Filum terminale", "Cauda equina", "Gray ramus", "White ramus communicans"], 3, "White rami lead to the sympathetic trunk ganglion."],
+[381, "15", "Once in the sympathetic trunk ganglion, a preganglionic fiber can do all of the following except:", ["Synapse at the same level", "Synapse in a terminal ganglion inside the target organ", "Synapse at a higher or lower level", "Synapse in a collateral ganglion anterior to the vertebral column"], 1, "Terminal ganglia are parasympathetic."],
+[382, "15", "Collateral ganglia occur only in the:", ["Abdomen and pelvis", "Head and neck", "Limbs", "Thorax"], 0, "Per the notes."],
+[383, "15", "One sympathetic preganglionic neuron synapses with:", ["Only one postganglionic neuron", "Several postganglionic neurons that go to several visceral effectors", "The brain", "Skeletal muscle directly"], 1, "This gives the sympathetic system its widespread effects."],
+[384, "15", "Why is the adrenal gland an exception in the sympathetic division?", ["Preganglionic fibers synapse in the gland itself", "It has no sympathetic supply", "It uses ACh as a hormone", "It is parasympathetic only"], 0, "The adrenal medulla acts like a postganglionic neuron."],
+[385, "15", "In an extreme emergency, the adrenal medulla releases:", ["Renin", "Melatonin", "Epinephrine and norepinephrine body-wide", "Acetylcholine"], 2, "The adrenaline rush."],
+[386, "15", "Parasympathetic preganglionic fibers come from:", ["The brainstem and the sacral region of the spinal cord", "The cervical cord only", "T1-L2", "The cerebellum"], 0, "Craniosacral."],
+[387, "15", "Which of the following receives fibers from the sympathetic division only?", ["Blood vessels", "Adrenal medulla", "Arrector pili muscles", "Sweat glands", "All of the above"], 4, "Sympathetic-only: adrenal medulla, sweat glands, arrector pili, kidneys and blood vessels."],
+[388, "15", "Which of the following does not receive fibers from the sympathetic division only?", ["Heart", "Kidneys", "Adrenal medulla", "Sweat glands"], 0, "The heart gets both divisions (parasympathetic dominates its tone)."],
+[389, "15", "When body temperature rises, the sympathetic division:", ["Dilates skin blood vessels and activates sweat glands", "Slows the heart", "Constricts skin blood vessels", "Stops sweating"], 0, "It constricts skin vessels when temperature drops."],
+[390, "15", "Sympathetic release of renin from the kidneys causes:", ["Blood pressure to decrease", "Blood pressure to increase", "Lower blood glucose", "Urination"], 1, "Renin raises BP."],
+[391, "15", "The metabolic effects of the sympathetic division include all of the following except:", ["Raising blood glucose", "Increasing the metabolic rate", "Mobilizing fats for fuel", "Lowering blood glucose"], 3, "Sympathetic raises glucose."],
+[392, "15", "Which division's effects last longer?", ["They last equally long", "Parasympathetic", "Sympathetic", "Neither has effects"], 2, "Sympathetic effects are longer-lasting and body-wide."],
+[393, "15", "Parasympathetic effects are short-lived and localized because:", ["The adrenal medulla prolongs them", "They use hormones", "NE is removed slowly", "ACh is quickly destroyed by acetylcholinesterase"], 3, "Fast breakdown of ACh."],
+[394, "15", "Sympathetic effects last longer because of all of the following except:", ["NE and epinephrine from the adrenal medulla", "Body-wide distribution of fibers", "ACh being destroyed quickly by acetylcholinesterase", "NE being inactivated more slowly than ACh"], 2, "Fast ACh breakdown is why parasympathetic effects are short."],
+[395, "15", "This is the main integrative center of ANS activity.", ["Hypothalamus", "Thalamus", "Occipital lobe", "Cerebellum"], 0, "Hypothalamus."],
+[396, "15", "Subconscious cerebral input reaches the hypothalamic centers through the:", ["Optic tract", "Corpus callosum", "Cerebellum", "Limbic system"], 3, "The limbic system feeds emotion into the ANS."],
+[397, "15", "Besides the hypothalamus, ANS controls come from all of the following except:", ["The reticular formation", "The cerebellum", "The cerebral cortex", "The spinal cord"], 1, "Cortex, reticular formation and spinal cord."],
+[398, "15", "Centers of the hypothalamus control all of the following except:", ["Heart activity and blood pressure", "Emotional states and fight or flight", "Skilled voluntary movement", "Body temperature, water balance and endocrine activity"], 2, "Voluntary movement is the motor cortex."],
+[399, "15", "Motion sickness results from:", ["Loss of dopamine", "Too much CSF", "Damage to the ventral horn", "Conflicting information from the visual and vestibular systems"], 3, "The brain then stimulates emesis (vomiting)."],
+[400, "15", "The oculomotor nerve (III) carries parasympathetic fibers through the ___ ganglion to the ___.", ["Ciliary; eye", "Terminal; heart", "Otic; parotid gland", "Pterygopalatine; lacrimal gland"], 0, "III, ciliary ganglion, eye."],
+[401, "15", "The facial nerve (VII) carries parasympathetic fibers to:", ["The eye", "The parotid gland only", "The heart and lungs", "Salivary, nasal and lacrimal glands"], 3, "Via the pterygopalatine and submandibular ganglia."],
+[402, "15", "The glossopharyngeal nerve (IX) uses the otic ganglion to reach the:", ["Parotid salivary gland", "Urinary bladder", "Eye", "Heart"], 0, "IX, otic, parotid."],
+[403, "15", "The vagus nerve (X) supplies:", ["The heart, lungs and most visceral organs", "The parotid gland", "The urinary bladder and reproductive organs", "The eye"], 0, "Its ganglia are in the walls of the target organs."],
+[404, "15", "About 90% of all preganglionic parasympathetic activity travels in this nerve.", ["Vagus (X)", "Facial (VII)", "Glossopharyngeal (IX)", "Oculomotor (III)"], 0, "Vagus = 90%."],
+[405, "15", "Sacral parasympathetic outflow comes from:", ["L1-L2", "S2-S4", "T1-L2", "C1-C4"], 1, "Lateral gray matter of S2-S4."],
+[406, "15", "Sacral parasympathetic outflow supplies all of the following except:", ["The reproductive organs", "The large intestine", "The urinary bladder and ureters", "The heart"], 3, "The heart is supplied by the vagus."],
+[407, "15", "Which cranial nerves carry parasympathetic preganglionic fibers?", ["Oculomotor, facial, glossopharyngeal and vagus", "Optic, trigeminal, facial and vagus", "Olfactory, optic, oculomotor and trochlear", "Vagus only"], 0, "III, VII, IX and X."],
+[408, "15", "Visceral reflexes provide information about all of the following except:", ["Stretch of the viscera", "Irritation of the viscera", "Skeletal muscle length", "Chemical changes in the viscera"], 2, "Muscle length comes from muscle spindles."],
+[409, "15", "A visceral reflex arc consists of:", ["A receptor, a sensory neuron, an interneuron and two visceral motor neurons", "One upper and one lower motor neuron", "Only a sensory neuron", "A receptor and one motor neuron"], 0, "Visceral reflexes are the simplest functions of the ANS."],
+[410, "15", "All visceral reflexes are:", ["Polysynaptic", "Learned", "Voluntary", "Monosynaptic"], 0, "Per the notes."],
+[411, "15", "Which of the following is a sympathetic reflex?", ["Defecation", "Swallowing", "Cardioaccelerator reflex", "Urination"], 2, "Sympathetic reflexes: cardioaccelerator, vasomotor, pupillary, ejaculation."],
+[412, "15", "Which of the following is a parasympathetic reflex?", ["Vasomotor reflex", "Baroreceptor reflex", "Cardioaccelerator reflex", "Ejaculation"], 1, "Parasympathetic: gastric, intestinal, defecation, urination, direct light, swallowing, coughing, baroreceptor, sexual arousal."],
+[413, "15", "Which of the following is not a parasympathetic reflex?", ["Direct light reflex", "Vasomotor reflex", "Swallowing reflex", "Coughing reflex"], 1, "Vasomotor is sympathetic."],
+[414, "15", "A reflex is:", ["A conscious decision", "A type of hormone", "A rapid, involuntary response triggered by the CNS to maintain homeostasis", "A learned voluntary action"], 2, "Reflex review from the notes."],
+[415, "15", "A visceral (autonomic) reflex involves:", ["Only the cerebral cortex", "Visceral receptors and visceral effectors", "Skeletal muscle only", "Conscious control"], 1, "Unconscious, automatic, stereotyped responses."],
+[416, "15", "Neurotransmitters are:", ["Glial cells", "Types of receptors", "Hormones from the kidney", "Chemicals that relay signals between neurons"], 3, "They communicate information through the brain and body."],
+[417, "15", "Excitatory neurotransmitters ___ the brain; inhibitory neurotransmitters ___ it.", ["Calm; stimulate", "Cool; warm", "Destroy; build", "Stimulate; calm and balance"], 3, "Two kinds of neurotransmitters."],
+[418, "15", "A structure on or inside a cell that selectively receives and binds a specific chemical is a(n):", ["Ganglion", "Synapse", "Effector", "Receptor"], 3, "Receptor definition from the notes."],
+[419, "15", "The two neurotransmitters released by ANS neurons are:", ["Melatonin and renin", "GABA and glutamate", "Acetylcholine and norepinephrine", "Dopamine and serotonin"], 2, "ACh and NE."],
+[420, "15", "Cholinergic fibers release:", ["Norepinephrine", "Dopamine", "Acetylcholine", "Epinephrine"], 2, "Cholinergic = ACh."],
+[421, "15", "Adrenergic fibers release:", ["Melatonin", "Acetylcholine", "Renin", "Norepinephrine"], 3, "Adrenergic = NE."],
+[422, "15", "Whether a neurotransmitter excites or inhibits an effector depends on:", ["The type of receptor it binds to", "The length of the axon", "The size of the neurotransmitter", "The time of day"], 0, "Same NT, different receptor, different effect."],
+[423, "15", "Nicotinic receptors are found on all of the following except:", ["The sarcolemma of skeletal muscle at the NMJ", "All postganglionic neurons, sympathetic and parasympathetic", "Hormone-producing cells of the adrenal medulla", "All parasympathetic target organs"], 3, "Parasympathetic target organs have muscarinic receptors."],
+[424, "15", "The effect of ACh binding nicotinic receptors is:", ["No effect", "Always inhibitory", "Either stimulatory or inhibitory", "Always stimulatory"], 3, "Nicotinic = always excites."],
+[425, "15", "Muscarinic receptors are found on:", ["All parasympathetic target organs and a few sympathetic targets such as eccrine sweat glands", "Only the adrenal medulla", "All postganglionic neurons", "Skeletal muscle at the NMJ"], 0, "All effector cells stimulated by postganglionic cholinergic fibers."],
+[426, "15", "The effect of ACh binding muscarinic receptors is:", ["No effect", "Always stimulatory", "Always inhibitory", "Either stimulatory or inhibitory"], 3, "Depends on the receptor subtype and organ."],
+[427, "15", "The two classes of adrenergic receptors are:", ["Nicotinic and muscarinic", "Ligand and voltage", "Type I and type II", "Alpha and beta"], 3, "Their effects are either excitatory or inhibitory."],
+[428, "15", "Nicotinic and muscarinic receptors are both types of:", ["Nociceptors", "Cholinergic receptors", "Photoreceptors", "Adrenergic receptors"], 1, "Cholinergic receptors bind ACh."],
+[429, "15", "This division controls blood pressure.", ["Somatic", "Enteric", "Parasympathetic", "Sympathetic"], 3, "Sympathetic controls BP."],
+[430, "15", "The vascular system is innervated:", ["Exclusively by parasympathetic fibers", "Exclusively by sympathetic fibers", "By somatic fibers", "Equally by both divisions"], 1, "Blood vessels are sympathetic only."],
+[431, "15", "The continual state of partial constriction of blood vessels is called:", ["Treppe", "Vasomotor (sympathetic) tone", "Muscle tone", "Parasympathetic tone"], 1, "Sympathetic tone keeps vessels partly constricted."],
+[432, "15", "Parasympathetic fibers dominate (parasympathetic tone) in all of the following except:", ["Smooth muscle of the digestive tract", "Blood vessels", "Smooth muscle of the urinary tract", "The heart"], 1, "Blood vessels get sympathetic fibers only."],
+[433, "15", "The sympathetic nervous system can override the parasympathetic nervous system in the heart and digestive tract during activity or stress.", ["True", "False"], 0, "Per the notes."],
+[434, "15", "During fight or flight, the sympathetic division prioritizes blood flow to:", ["The skin", "The kidneys", "Skeletal muscles and the heart", "The digestive tract"], 2, "Blood is shunted away from the digestive tract."],
+[435, "15", "During rest and digest:", ["Vessels to skeletal muscle constrict and vessels of the digestive tract dilate", "All vessels constrict", "All vessels dilate", "Vessels to skeletal muscle dilate"], 0, "Blood goes back to the core."]
+];
+const L="abcde",KEY="ap1notesquiz-v1",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chs=Object.keys(CH);let sel=new Set(chs),S=null;
+const save=()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const byNum=n=>Q[n-1];
+const show=v=>{for(const s of["home","quiz","done","ainotes"])$(s).hidden=s!==v;$("foot").hidden=v!=="quiz";window.scrollTo(0,0)};
+
+function renderChips(){
+  $("chips").innerHTML=chs.map(c=>{const n=Q.filter(q=>q[1]===c).length;
+    return `<button class="chip" data-c="${c}" aria-pressed="${sel.has(c)}">Ch ${c.replace(/\+/g,", ")} · ${CH[c]}<small>${n}</small></button>`}).join("");
+  $("allBtn").textContent=sel.size===chs.length?"Clear all":"Select all";
+  $("startBtn").disabled=!sel.size;$("startBtn").style.opacity=sel.size?1:.5;
+}
+function home(){
+  S=load();renderChips();
+  if(S&&S.i<S.order.length){$("resumeBox").hidden=false;$("resumeTxt").textContent=`Question ${S.i+1} of ${S.order.length} · ${S.right} correct so far`}
+  else $("resumeBox").hidden=true;
+  show("home");
+}
+function start(nums){
+  if($("shuf").checked||nums.retry)for(let i=nums.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]]}
+  if($("limit").checked&&!nums.retry)nums=nums.slice(0,20);
+  S={order:[...nums],i:0,right:0,picks:{}};save();renderQ();show("quiz");
+}
+function renderQ(){
+  const n=S.order[S.i],q=byNum(n),pick=S.picks[n];
+  $("pos").textContent=`${S.i+1} / ${S.order.length}`;
+  $("score").textContent=`${S.right} correct`;
+  $("prog").style.width=(S.i/S.order.length*100)+"%";
+  $("qn").textContent=`Question ${n} · Ch ${q[1].replace(/\+/g,", ")}`;
+  $("qt").textContent=q[2];
+  $("opts").innerHTML=q[3].map((o,k)=>{let c="";
+    if(pick!==undefined){if(k===q[4]||q[4]<0&&k===pick)c="ok";else if(k===pick)c="bad"}
+    return `<button class="ans ${c}" data-k="${k}" ${pick!==undefined?"disabled":""}><b>${L[k]}</b><span>${esc(o)}</span></button>`}).join("");
+  if(pick!==undefined){
+    const ok=q[4]<0||pick===q[4];
+    $("fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><strong>${ok?"Correct":"Not quite. Answer: "+L[q[4]]+". "+esc(q[3][q[4]])}</strong>${esc(q[5])}</div>`;
+  }else $("fb").innerHTML="";
+  $("nextBtn").disabled=pick===undefined;
+  $("nextBtn").textContent=S.i===S.order.length-1?"See results":"Next";
+}
+function answer(k){
+  const n=S.order[S.i],q=byNum(n);if(S.picks[n]!==undefined)return;
+  S.picks[n]=k;if(q[4]<0||k===q[4])S.right++;save();renderQ();
+  $("fb").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+function finish(){
+  const tot=S.order.length,miss=S.order.filter(n=>{const q=byNum(n);return q[4]>=0&&S.picks[n]!==q[4]});
+  $("pct").textContent=Math.round(S.right/tot*100)+"%";
+  $("raw").textContent=`${S.right} of ${tot} correct`;
+  $("retryBtn").hidden=!miss.length;$("missH").hidden=!miss.length;
+  $("missList").innerHTML=miss.map(n=>{const q=byNum(n),p=S.picks[n];
+    return `<div class="miss"><p><strong>${n}. ${esc(q[2])}</strong></p><p class="y">You: ${p===undefined?"skipped":L[p]+". "+esc(q[3][p])}</p><p class="c">Answer: ${L[q[4]]}. ${esc(q[3][q[4]])}</p><p class="note">${esc(q[5])}</p></div>`}).join("");
+  S.missed=miss;S.i=tot;save();show("done");
+}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);renderChips()});
+$("allBtn").addEventListener("click",()=>{sel=sel.size===chs.length?new Set():new Set(chs);renderChips()});
+$("startBtn").addEventListener("click",()=>{if(sel.size)start(Q.filter(q=>sel.has(q[1])).map(q=>q[0]))});
+$("resumeBtn").addEventListener("click",()=>{renderQ();show("quiz")});
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".ans");if(b&&!b.disabled)answer(+b.dataset.k)});
+$("nextBtn").addEventListener("click",()=>{if(S.i>=S.order.length-1)finish();else{S.i++;save();renderQ();window.scrollTo(0,0)}});
+$("quitBtn").addEventListener("click",home);
+$("aiBtn").addEventListener("click",()=>show("ainotes"));
+$("aiBack").addEventListener("click",home);
+$("homeBtn").addEventListener("click",()=>{S=null;save();home()});
+$("retryBtn").addEventListener("click",()=>{const m=[...(S.missed||[])];m.retry=true;start(m)});
+document.addEventListener("keydown",e=>{if($("quiz").hidden)return;const k="abcde1234".indexOf(e.key.toLowerCase())%5;
+  if(k>=0&&e.key.length===1&&k<byNum(S.order[S.i])[3].length)answer(k);else if(e.key==="Enter"&&!$("nextBtn").disabled)$("nextBtn").click()});
+home();
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
