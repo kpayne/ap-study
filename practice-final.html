@@ -65,6 +65,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .miss p{margin:2px 0}.miss .y{color:var(--bad)}.miss .c{color:var(--ok);font-weight:700}
 .link{color:var(--acc);font-weight:700;text-decoration:underline;padding:8px 0;min-height:44px}
 [hidden]{display:none!important}
+.nlink{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;min-height:44px;border-radius:10px;background:var(--bg);border:1.5px solid var(--line);color:var(--acc);font-weight:700;font-size:15px;text-decoration:none}.nlink span{color:var(--mute);font-weight:400}.nlink:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.nonote{margin:12px 0 0;font-size:14px;color:var(--mute);font-style:italic}
 .ai{padding-left:20px}.ai li{margin:0 0 16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -241,6 +242,16 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return
 const byNum=n=>Q[n-1];
 const show=v=>{for(const s of["home","quiz","done","ainotes"])$(s).hidden=s!==v;$("foot").hidden=v!=="quiz";window.scrollTo(0,0)};
 
+/*NOTES-LINKS*/
+const NOTES_URL="notes/?back=practice-final.html";
+const NL={"58":["n2-three-things","Three things","The Muscles"],"61":["n1-reminder-muscle-types","Reminder: muscle types","Muscle Tissue & Physiology"],"62":["n2-fascicular-arrangement","Fascicular Arrangement","The Muscles"],"63":["n1-neuromuscular-junction","Neuromuscular Junction","Muscle Tissue & Physiology"],"64":["n1-types-of-contractions","Types of Contractions","Muscle Tissue & Physiology"],"65":["n1-types-of-muscle-fibers","Types of muscle fibers","Muscle Tissue & Physiology"],"66":["n1-atrophy-loss-of-muscle","Atrophy: loss of muscle","Muscle Tissue & Physiology"],"67":["n1-during-muscle-contraction","During muscle contraction","Muscle Tissue & Physiology"],"68":["n1-connective-tissue-layers","Connective Tissue Layers","Muscle Tissue & Physiology"],"69":["n1-muscle-fiber","Muscle fiber","Muscle Tissue & Physiology"],"70":["n1-muscle-tissue","Muscle Tissue","Muscle Tissue & Physiology"],"71":["n3-nervous-system-terminology","Nervous System Terminology","Nervous Tissue"],"72":["n3-nervous-tissue-cells-neurons","Nervous Tissue Cells: Neurons","Nervous Tissue"],"73":["n3-nervous-tissue-cells-neurons","Nervous Tissue Cells: Neurons","Nervous Tissue"],"74":["n3-glial-cells","Glial Cells: Support and Communication between Neurons","Nervous Tissue"],"75":["n3-membrane-potential","Membrane Potential","Nervous Tissue"],"76":["n3-postsynaptic-potential-summation","Postsynaptic Potential Summation","Nervous Tissue"],"77":["n3-propagation-of-the-action-potential-saltatory-co","Propagation of the Action Potential: Saltatory Conduction","Nervous Tissue"],"78":["n3-refractory-periods","Refractory Periods","Nervous Tissue"],"79":["n1-neuromuscular-junction","Neuromuscular Junction","Muscle Tissue & Physiology"],"80":["n4-the-adult-brain-4-major-regions","The Adult Brain: 4 Major Regions","Brain & Spinal Cord"],"81":["n4-cerebral-hemispheres","Cerebral Hemispheres","Brain & Spinal Cord"],"82":["n4-multimodal-association-areas-limbic","Multimodal Association Areas: Limbic","Brain & Spinal Cord"],"83":["n4-the-diencephalon","The Diencephalon","Brain & Spinal Cord"],"84":["n4-the-brain-stem","The Brain Stem","Brain & Spinal Cord"],"85":["n4-spinal-nerves","Spinal Nerves","Brain & Spinal Cord"],"86":["n5-classification-by-location","Classification by Location:","Peripheral Nervous System, Senses & Reflexes"],"87":["n5-sensory-integration","Sensory Integration: goes from sensation to perception","Peripheral Nervous System, Senses & Reflexes"],"88":["n4-multimodal-association-areas-anterior","Multimodal association areas: Anterior","Brain & Spinal Cord"],"89":["n5-structure-and-classification-of-nerves","Structure and Classification of Nerves:","Peripheral Nervous System, Senses & Reflexes"],"90":["n5-stretch-and-tendon-reflexes","Stretch and Tendon Reflexes:","Peripheral Nervous System, Senses & Reflexes"],"91":["n5-the-stretch-reflex","The Stretch Reflex","Peripheral Nervous System, Senses & Reflexes"],"92":["n5-components-of-a-reflex-arc","Components of a Reflex Arc:","Peripheral Nervous System, Senses & Reflexes"],"93":["n4-the-brain-stem","The Brain Stem","Brain & Spinal Cord"],"94":["n6-parasympathetic-craniosacral-division-outflow","Parasympathetic (Craniosacral) Division Outflow","Autonomic Nervous System"],"95":["n6-autonomic-nervous-system","Autonomic Nervous System","Autonomic Nervous System"],"96":["n6-ans-anatomy","ANS Anatomy","Autonomic Nervous System"],"97":["n6-parasympathetic-craniosacral-division-outflow","Parasympathetic (Craniosacral) Division Outflow","Autonomic Nervous System"],"98":["n6-sympathetic-thoracolumbar-division","Sympathetic (Thoracolumbar) Division","Autonomic Nervous System"],"99":["n4-spinal-cord-anatomy","Spinal Cord Anatomy","Brain & Spinal Cord"]};
+const nlink=n=>{const x=NL[n];return x?`<a class="nlink" href="${NOTES_URL}#${x[0]}" data-nl="${n}">Read in the notes →<span>${esc(x[1])}</span></a>`:`<p class="nonote">This topic isn't covered in your class notes.</p>`};
+document.addEventListener("click",e=>{const a=e.target.closest("[data-nl]");if(a)try{sessionStorage.setItem("ap-notes-return",JSON.stringify({k:KEY,v:$("done").hidden?"quiz":"done",n:a.dataset.nl}))}catch(_){}});
+function backFromNotes(){let r=null;try{r=JSON.parse(sessionStorage.getItem("ap-notes-return"));sessionStorage.removeItem("ap-notes-return")}catch(_){}
+  if(!r||r.k!==KEY)return false;S=load();if(!S)return false;renderChips();
+  if(r.v==="done")finish();else if(S.i<S.order.length){renderQ();show("quiz")}else return false;
+  const a=document.querySelector(`[data-nl="${r.n}"]`);if(a)a.scrollIntoView({block:"center"});return true}
+/*END-NOTES-LINKS*/
 function renderChips(){
   $("chips").innerHTML=chs.map(c=>{const n=Q.filter(q=>q[1]===c).length;
     return `<button class="chip" data-c="${c}" aria-pressed="${sel.has(c)}">Ch ${c.replace(/\+/g,", ")} · ${CH[c]}<small>${n}</small></button>`}).join("");
@@ -271,7 +282,7 @@ function renderQ(){
   if(pick!==undefined){
     const ok=q[4]<0||pick===q[4];
     const note=q[4]>=0&&q[5]!==q[4]?`<div class="note">The scanned sheet marked ${L[q[5]]}. ${esc(q[3][q[5]])}, which doesn't match the textbook answer.</div>`:"";
-    $("fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><strong>${ok?"Correct":"Not quite. Answer: "+L[q[4]]+". "+esc(q[3][q[4]])}</strong>${esc(q[6])}${note}</div>`;
+    $("fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><strong>${ok?"Correct":"Not quite. Answer: "+L[q[4]]+". "+esc(q[3][q[4]])}</strong>${esc(q[6])}${note}${nlink(q[0])}</div>`;
   }else $("fb").innerHTML="";
   $("nextBtn").disabled=pick===undefined;
   $("nextBtn").textContent=S.i===S.order.length-1?"See results":"Next";
@@ -287,7 +298,7 @@ function finish(){
   $("raw").textContent=`${S.right} of ${tot} correct`;
   $("retryBtn").hidden=!miss.length;$("missH").hidden=!miss.length;
   $("missList").innerHTML=miss.map(n=>{const q=byNum(n),p=S.picks[n];
-    return `<div class="miss"><p><strong>${n}. ${esc(q[2])}</strong></p><p class="y">You: ${p===undefined?"skipped":L[p]+". "+esc(q[3][p])}</p><p class="c">Answer: ${L[q[4]]}. ${esc(q[3][q[4]])}</p><p class="note">${esc(q[6])}</p></div>`}).join("");
+    return `<div class="miss"><p><strong>${n}. ${esc(q[2])}</strong></p><p class="y">You: ${p===undefined?"skipped":L[p]+". "+esc(q[3][p])}</p><p class="c">Answer: ${L[q[4]]}. ${esc(q[3][q[4]])}</p><p class="note">${esc(q[6])}</p>${nlink(q[0])}</div>`}).join("");
   S.missed=miss;S.i=tot;save();show("done");
 }
 
@@ -312,7 +323,7 @@ $("homeBtn").addEventListener("click",()=>{S=null;save();home()});
 $("retryBtn").addEventListener("click",()=>{const m=[...(S.missed||[])];m.retry=true;start(m)});
 document.addEventListener("keydown",e=>{if($("quiz").hidden)return;const k="abcde1234".indexOf(e.key.toLowerCase())%5;
   if(k>=0&&e.key.length===1&&k<byNum(S.order[S.i])[3].length)answer(k);else if(e.key==="Enter"&&!$("nextBtn").disabled)$("nextBtn").click()});
-home();
+if(!backFromNotes())home();
 }
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
